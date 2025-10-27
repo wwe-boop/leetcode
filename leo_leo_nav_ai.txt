@@ -1,0 +1,828 @@
+低轨卫星情景下的借助 AI 的导航增强研究
+
+
+
+
+1. 论文选题依据
+
+
+
+
+1.1 论文选题的意义
+
+
+
+高精度、高可靠性的定位、导航与授时（PNT）服务是现代社会关键基础设施的基石，支撑着从
+
+自动驾驶、无人机物流到金融交易、电网同步等众多领域。目前，PNT 服务主要依赖以 GPS 为
+
+代表的全球导航卫星系统（GNSS）。然而，GNSS 存在信号功率微弱、易受城市峡谷遮挡、易
+
+被干扰和欺骗等固有缺陷。这些脆弱性使其在复杂和对抗环境中难以提供连续可靠的服务，对经
+
+济社会稳定运行构成潜在风险。
+
+
+为弥补 GNSS 的不足，利用低地球轨道（LEO）卫星星座进行导航增强已成为全球性的前沿发展
+  1
+方向 。LEO 卫星因其轨道低、信号功率强、几何构型变化快等优势，有望从根本上解决 GNSS
+                                         2
+在信号遮挡、收敛时间长等方面的瓶颈，为构建更具韧性的 PNT 体系提供了新的途径 。
+
+
+然而，LEO 导航增强也带来了新的挑战：LEO 卫星轨道动力学环境复杂，难以精确建模，导致轨
+
+道预测误差成为影响定位精度的关键因素；同时，在城市峡谷等复杂环境中，LEO 与 GNSS 信号
+可能同时中断，此时组合导航系统依赖的惯性导航系统（INS）误差会迅速累积，导致导航失效
+5                                                 5
+ 。传统导航算法（如卡尔曼滤波）在应对 LEO 系统的高度非线性、时变噪声特性时已显不足 。
+
+                                              9
+在此背景下，人工智能（AI）技术，特别是深度学习，为解决上述挑战提供了革命性的工具 。AI
+
+强大的非线性拟合能力和从数据中学习复杂模式的特性，使其在补偿模型误差、预测传感器漂移
+             11
+等方面展现出巨大潜力 。因此，本研究旨在探索如何利用 AI 技术，针对性地解决 LEO 导航增
+
+强中的核心难题，开发一个将物理模型与数据驱动方法深度融合的智能导航增强框架。这不仅对
+
+于提升自主系统在复杂环境下的导航安全性与可靠性具有重大技术价值，也对增强国家 PNT 基础
+
+设施的韧性、减少对单一 GNSS 系统的依赖具有深远的战略意义。
+
+
+
+
+1.2 国内外研究现状
+
+
+
+
+1.2.1 概述
+
+
+
+
+卫星导航技术正经历从单一 GNSS 向多源融合增强的范式转变。传统上，通过星基增强系统
+
+（SBAS）和地基增强系统（GBAS）对 GNSS 进行信息增强，以提升其精度和完好性。近年来，
+
+随着商业航天发展，利用大型 LEO 星座进行导航增强成为研究热点，其核心优势在于改善信号可
+                  16
+用性并大幅缩短精密定位的收敛时间 。与此同时，人工智能技术在导航领域的应用也日益深
+
+入，从最初的辅助标定、误差补偿，逐步发展到与核心滤波算法深度融合，展现出解决传统方法
+
+难以处理的复杂非线性问题的巨大潜力。
+
+
+
+
+1.2.2 研究现状
+1. LEO 导航增强研究：国内外学者已广泛认识到 LEO 星座在信号功率和几何构型方面的优
+
+ 势。研究主要集中在星座优化设计以最大化 PNT 性能、LEO 与 GNSS 的组合定位算法、以
+                                                16
+ 及利用快速变化的几何构型实现精密单点定位（PPP）的快速收敛 。然而，LEO 卫星的精
+                             16
+ 密定轨（POD）和钟差测定仍是巨大挑战 ，因为其轨道受大气阻力等复杂因素影响显著，
+                  18
+ 传统模型难以精确预测 。为解决此问题，研究人员开始探索使用机器学习方法，如深度神
+
+ 经网络（DNN）和长短期记忆网络（LSTM），来预测轨道误差或直接预测轨道参数，以补
+
+ 偿传统物理模型的不足。
+
+2. 传统组合导航算法的局限：GNSS/INS 组合导航是当前的主流技术，其核心算法多为扩展卡
+                                  5
+ 尔曼滤波器（EKF）或无迹卡尔曼滤波器（UKF） 。这些方法在高动态、强非线性的 LEO
+                                            5
+ 环境中，会因线性化误差或对模型精度的过度依赖而性能下降 。更重要的是，它们依赖固
+
+ 定的过程噪声（Q）和测量噪声（R）协方差矩阵，无法适应 LEO 环境下多径、大气延迟等
+                                        8
+ 导致的动态、非平稳噪声特性，从而限制了滤波的最优性能 。为解决此问题，自适应卡尔
+                                                     8
+ 曼滤波（AKF）被提出，但其对有色噪声敏感且难以扩展到高维系统 。近年来，因子图优
+
+ 化（FGO）等更先进的非 AI 融合算法也被引入，通过利用历史信息进行迭代优化，在一定
+                       12
+ 程度上提升了精度和鲁棒性 。
+
+3. AI 在导航领域的应用：AI 技术已被广泛应用于导航的多个环节。
+
+  ○   INS 误差补偿：这是 AI 应用最成熟的方向。在 GNSS 信号中断期间，利用循环神经网络
+
+      （RNN）及其变体，如长短期记忆网络（LSTM）和门控循环单元（GRU），来学习并
+
+      预测 INS 的误差漂移。为进一步提升性能，研究者们提出了混合模型架构，例如，利用
+
+      卷积神经网络（CNN）提取 IMU 原始数据中的空间特征，再输入 LSTM 进行时序建模
+
+      （CNN-LSTM）。此外，引入注意力机制（Attention Mechanism）的 AT-LSTM 或
+
+      CNN-BiLSTM-Attention 模型，能够让网络动态地关注输入序列中的关键信息，从而在
+
+      长时间信号中断时保持更高的预测精度。
+
+  ○   信号处理与环境误差建模：在城市峡谷等复杂环境中，多径和非视距（NLOS）信号是
+
+      主要的误差源。研究人员利用深度学习模型，如 DNN，直接在信号相关域学习和抑制多
+          30
+      径效应 。另一些工作则利用机器学习模型（如随机森林、Transformer）和环境特征
+                                                     31
+       （如卫星仰角、方位角、信噪比）来预测与特定场景相关的定位误差 。例如，Zhang
+                                                31
+       等人的研究表明，Transformer 模型在 GNSS 误差建模中表现出色 。
+
+   ○   传感器融合：深度学习也被用于融合 IMU、GNSS、相机、激光雷达等异构传感器数
+                               9
+       据，因其无需建立显式数学模型而备受青睐 。
+
+4. 物理信息神经网络（PINN）的应用：作为 AI 与物理模型结合的前沿方向，PINN 将物理定律
+
+   （以偏微分方程形式）作为正则化项加入神经网络的损失函数中，强制网络学习符合物理规
+
+   律的解。该方法在流体力学、热传导等领域已取得成功，并开始被应用于轨道动力学问题。
+
+   Scorsoglio 等人开创性地将 PINN 用于轨道确定（OD），证明了其在数据稀疏情况下进行
+
+   高精度轨道预测和未建模力估计的巨大潜力。Varey 等人进一步验证了 PINN 在估计卫星状
+
+   态和连续低推力异常加速度方面的优越性。
+
+
+
+
+1.2.3 发展趋势
+
+
+
+1. 从“黑箱”到“灰箱”：早期 AI 在导航中的应用多为纯数据驱动的“黑箱”模型，缺乏可解释性
+
+   且泛化能力有限。当前的发展趋势是将数据驱动的 AI 与基于物理的模型进行深度融合，形成
+
+   “灰箱”模型。物理信息神经网络（PINN）正是这一趋势的典型代表，它利用 AI 学习物理模
+
+   型中的不确定或未知部分，而不是从零学习整个系统，从而提高了数据效率和模型的可靠
+
+   性。
+
+2. 从局部优化到系统性增强：现有 AI 应用多集中于解决导航链路中的某个孤立问题（如 INS
+
+   误差补偿或多径抑制），缺乏全局视角。未来的趋势是构建一个集成的、端到端的智能导航
+
+   框架，能够协同感知、估计和决策。例如，一个能够根据实时信号质量动态调整不同传感器
+                                           39
+   权重的融合系统，或者一个能够根据环境变化切换导航策略的智能体 。
+
+3. 从地面训练到星上智能：随着星载计算能力的提升，将轻量化的 AI 模型部署到卫星上，实
+
+   现在轨实时数据处理、异常检测和自主导航决策，是未来的重要发展方向。这要求 AI 模型不
+
+   仅要高效，还要具备高可靠性和鲁棒性。
+2. 论文研究方案
+
+
+
+
+2.1 研究目标及研究内容
+
+
+
+研究目标：
+
+本研究旨在构建一个面向 LEO 卫星导航增强场景的高可靠性、高精度组合导航框架。该框架以人
+
+工智能为核心，通过将物理模型与深度学习方法深度融合，旨在解决现有 LEO 增强导航系统中的
+
+两个核心瓶颈：LEO 卫星精密定轨精度不足，以及在 LEO/GNSS 信号同时中断时组合导航系统
+
+性能快速下降的问题。最终目标是实现一个在复杂环境下依然能够提供连续、可靠、高精度定位
+
+能力的智能导航增强系统。
+
+研究内容：
+
+本研究的核心内容是设计并实现一个由两个协同工作的 AI 模块组成的混合智能导航增强框架。
+
+1. 模块一：基于物理信息深度学习的轨道动力学增强
+
+  该模块旨在增强 LEO 卫星轨道预测的精度，为组合导航系统提供更高质量的 LEO 卫星位置
+
+  信息。我们将利用物理信息神经网络（PINN）来学习 LEO 卫星在轨运行中由大气阻力、太
+
+  阳光压等引起的、传统物理模型难以精确描述的未建模动力学误差。
+
+  ○   理论研究：深入研究 PINN 的基本原理、轨道动力学方程以及自动微分技术。
+
+  ○   模型构建：设计一个 PINN 模型，其损失函数包含两部分：数据拟合项和物理残差项。
+
+
+
+      其中，数据拟合损失 Ldata​    衡量网络预测的轨道与少量高精度观测值之间的差距；物
+
+      理残差损失 Lphysics​   则惩罚网络输出对轨道动力学方程的偏离。
+      网络的核心任务是学习未建模加速度项 aunknown​ 。
+
+  ○   训练与验证：利用仿真或公开的轨道数据对 PINN 模型进行训练，并验证其在轨道预测
+
+      精度上相对于传统方法的提升效果。
+
+2. 模块二：基于时空注意力神经网络的组合导航连续性增强
+
+  该模块旨在增强组合导航系统在 LEO/GNSS 信号中断期间的连续性和精度。我们将构建一
+
+  个深度学习模型，在信号中断时，根据 INS 数据流实时预测“伪观测值”，以抑制 INS 的误差
+
+  累积。
+
+  ○   理论研究：研究 CNN、LSTM 及 Attention 机制在处理时空序列数据中的作用和优势。
+
+  ○   模型构建：设计一个混合 CNN-LSTM-Attention 架构。CNN 层用于从高频 IMU 数据中
+
+      提取深层空间特征；LSTM 层用于捕捉 INS 误差的时间依赖性；Attention 机制则使模型
+
+      能够动态关注对当前预测最重要的历史信息。LSTM 的核心单元计算过程如下：
+
+
+  ○   训练与验证：在有 GNSS/LEO 信号的阶段，以 IMU 数据为输入，高精度 GNSS 位置增
+
+      量为标签，对模型进行监督训练。在模拟的信号中断场景下，测试模型抑制 INS 误差发
+
+      散的能力。
+
+
+
+
+2.2 拟解决的关键问题及难点
+
+
+
+1. 关键问题一：LEO 卫星轨道预测精度不足。 LEO 卫星轨道低，受大气阻力等非保守力影响
+
+  显著且时变，传统物理模型难以精确建模，导致轨道预报误差较大，直接影响用户定位精
+
+  度。
+
+  ○   难点：如何设计一个能有效融合稀疏观测数据和不完备物理模型的 PINN 框架，使其能
+
+      准确学习并预测由大气密度突变等随机因素引起的未建模加速度。
+
+2. 关键问题二：LEO/GNSS 信号中断期间导航性能快速下降。 在城市峡谷等复杂环境中，
+
+  LEO 和 GNSS 信号可能同时中断，导致组合导航系统退化为纯惯性导航，低成本 IMU 的误
+
+  差会迅速累积，造成定位精度在短时间内急剧恶化。
+  ○   难点：如何构建一个能够精确捕捉 INS 误差非线性、时变特性的深度学习模型。这需要
+
+      模型不仅能处理长时间序列的依赖关系，还要能从高频的 IMU 原始数据中提取有效特
+
+      征，并对不同时刻的输入信息进行智能加权。
+
+3. 关键问题三：传统滤波算法在 LEO 环境下的适应性问题。 传统卡尔曼滤波器依赖于线性化
+
+  假设和固定的噪声统计模型，难以适应 LEO 导航中高动态、强非线性和时变噪声的特点。
+
+  ○   难点：如何将所提出的 AI 模块与导航滤波框架（无论是经典的 KF 还是创新的 PINN）
+
+      有效结合，实现信息的高效、稳定融合，避免因模型失配导致的滤波发散。
+
+
+
+
+2.3 拟采用的研究方案
+
+
+
+本研究将采用理论分析、仿真验证和实验测试相结合的技术路线。
+
+1. 理论建模与算法设计：
+
+  ○   深入研究 LEO 卫星轨道动力学、GNSS/INS 组合导航原理、卡尔曼滤波理论以及相关的
+
+      深度学习理论（PINN, CNN, LSTM, Attention）。
+
+  ○   基于上述理论，完成两个核心 AI 增强模块的数学建模和算法流程设计。明确模型的输
+
+      入、输出、网络结构、损失函数以及训练策略。
+
+2. 高保真度仿真平台搭建：
+
+  ○   为有效验证算法性能，将构建一个能够精确模拟 LEO 导航物理过程的仿真环境。
+                                                 41          42
+  ○   星座与动力学仿真：采用开源的 LEO 卫星网络仿真框架（如 Hypatia           或 OpenSN ）
+
+      生成大规模星座的精确轨迹。
+                                                 44
+  ○   信号与信道仿真：利用专业的 GNSS 仿真软件（如 Spirent SimGEN        或开源库
+             45
+      SignalSim ）生成包含大气延迟、城市多径、信号遮挡等真实物理效应的 GNSS/LEO
+
+      信号。
+
+  ○   传感器仿真：建立 IMU 传感器误差模型，生成带有真实噪声和偏置的惯性测量数据。
+
+3. 算法实现与性能验证：
+    ○   使用主流深度学习框架（如 TensorFlow 或 PyTorch）实现所设计的两个 AI 模块。
+
+    ○   在仿真平台上生成训练和测试数据集，对 AI 模型进行训练和调优。
+
+    ○   设计多组对比实验，将本研究提出的 AI 增强框架与以下基准进行性能比较：
+
+        ■   基准 1：纯 INS 解算，以评估基线误差漂移。
+
+        ■   基准 2：经典的 LEO/GNSS/INS 紧组合 EKF/UKF 算法，作为先进非 AI 方法的代
+
+            表。
+
+        ■   基准 3：目前主流的基于 LSTM 的 INS 误差补偿方法，以验证本研究集成框架的优
+
+            越性。
+
+    ○   采用均方根误差（RMSE）、收敛时间、信号中断期间的定位精度等关键指标，对不同
+
+        算法在不同场景（如开阔天空、城市峡谷）下的性能进行定量评估。
+
+
+
+
+4. 一种新颖的 AI 赋能 LEO 导航增强框架
+
+
+本章将详细阐述本研究的核心内容：一个由两个高度可行且协同工作的 AI 模块组成的混合智能架
+
+构，旨在系统性地增强 LEO/GNSS/INS 组合导航系统的性能。这两个模块并非孤立的技术，而
+
+是被设计为一个协同工作的整体，分别作为导航链路的**“上游增强”和“下游保障”**，共同应对
+
+LEO 导航增强在不同工作状态下的核心挑战。
+
+
+
+
+4.1 模块一：基于物理信息深度学习的轨道动力学增强
+
+
+
+●   增强目标：作为框架的**“上游增强”部分，本模块旨在增强 LEO 卫星轨道预测的精度**，
+
+    从而提升以 LEO 为增强源的组合导航系统的整体定位精度。在任何卫星导航中，用户位置
+
+    解算的精度上限都取决于卫星星历（即卫星位置）的准确性。LEO 卫星轨道受大气阻力等复
+
+    杂摄动力影响，传统物理模型难以精确描述，导致轨道误差，这是 LEO 增强导航的一个关
+    键误差源。本模块利用物理信息神经网络（PINN）学习这些未建模的动力学误差，从源头上
+
+    提升 LEO 增强信号源的质量，为组合导航系统提供更高质量的 LEO 卫星位置信息。
+
+●   核心技术与机理：本研究提出，用**物理信息神经网络（Physics-Informed Neural
+
+    Network, PINN）**作为核心的轨道动力学模型增强器。PINN 是一种将物理定律直接嵌入神
+
+    经网络训练过程的机器学习模型。其损失函数由数据拟合项和物理残差项构成：
+
+
+    ○   数据拟合损失 (Ldata​ )：该项用于最小化模型预测的卫星状态（如位置、速度）与少
+
+        量高精度观测值（如地面站的测量数据）之间的差异。
+
+
+
+        其中 xNN​ (ti​ ) 是网络在时刻 ti​   的预测状态，xobs​ (ti​ ) 是对应的观测值。
+
+    ○   物理残差损失 (Lphysics​ )：这是 PINN 的核心增强机制。该项通过自动微分技术，计
+
+        算网络输出对已知物理定律（即卫星轨道动力学方程）的偏离程度，并将其作为惩罚
+
+        项。
+
+
+
+        其中 apert​   是已知的摄动加速度（如地球非球形引力、日月引力等），而
+
+        aunknown​   是由神经网络学习的未建模加速度（如大气阻力变化等）。物理残差损失
+
+        即为：
+
+
+
+        其中带 NN 下标的均为神经网络的输出。这个损失项迫使网络的学习结果必须符合天体
+
+        物理规律。
+
+●   增强优势：
+
+    ○   数据高效性与泛化能力：通过将轨道动力学先验知识编码到网络中，PINN 无需从数据中
+
+        “重新学习”万有引力，从而显著减少了对大量高精度定轨数据的依赖，并增强了模型对
+
+        未见轨道段的泛化能力。
+
+    ○   物理一致性：PINN 的输出在物理上是自洽的，避免了纯黑箱模型可能产生的违反物理直
+
+        觉的预测结果，这对于安全攸关的导航应用至关重要。它增强了传统物理模型，使其能
+
+        更好地拟合真实世界的复杂动态。
+4.2 模块二：基于时空注意力神经网络的组合导航连续性增强
+
+
+
+●   增强目标：作为框架的**“下游保障”部分，本模块旨在增强组合导航系统在 LEO/GNSS 信
+
+    号中断期间的连续性和精度**。在城市峡谷等环境中，即使有高质量的 LEO 和 GNSS 信号
+
+    源，信号中断也是常态。此时系统仅依赖 INS 会导致误差快速累积。本模块通过深度学习模
+
+    型，在信号中断时提供高精度的“伪观测值”，保障系统在失去所有外部信号源时的性能下
+
+    限，从而有效抑制 INS 误差漂移。
+
+●   核心技术与机理：开发一个采用混合卷积神经网络-长短期记忆网络-注意力机制（CNN-
+
+    LSTM-Attention）架构的误差补偿模型。
+
+    ○   CNN 层：作为特征提取器，从高频的原始 IMU 传感器数据（加速度和角速度序列）中
+
+        提取局部的、深层次的空间或短时不变特征。
+
+    ○   LSTM 层：作为核心的时序建模单元，LSTM 的门控机制使其能够有效地学习 INS 误差
+
+        漂移的长期时间依赖关系。其核心单元的计算过程如下：
+
+
+
+        其中 xt​   是当前输入，ht−1​   是上一时刻的隐藏状态，Ct​   是细胞状态，σ 是
+
+        sigmoid 函数。
+
+    ○   注意力（Attention）机制：在 LSTM 之上增加一个注意力层，使模型在预测时，能动态
+
+        地为输入序列的不同部分分配不同的权重，从而“聚焦”于对当前误差预测最重要的历史
+
+        IMU 读数。
+
+●   增强流程：
+
+    ○   训练阶段：当 LEO/GNSS 信号可用时，该模块以 IMU 的原始测量值作为输入，以高精
+
+        度的 GNSS 位置或速度增量作为监督标签，学习两者之间的非线性映射关系。
+
+    ○   增强（补偿）阶段：一旦检测到 LEO/GNSS 信号中断，预先训练好的模型便会接管，
+
+        持续接收 IMU 数据流，并实时预测出“伪 GNSS/LEO”的位置或速度修正量。这些修正
+
+        量随后被送入组合导航滤波器，以增强系统在信号缺失环境下的导航性能，抑制 INS 的
+      误差发散。
+
+
+
+
+4.3 模块协同工作机制
+
+
+
+这两个模块的关系是互补和协同的，共同构成了一个完整的、端到端的智能导航增强闭环，而非
+
+简单的技术堆砌。
+
+1. 互补性：它们解决了 LEO 导航增强在两种核心工作状态下的不同问题。
+
+  ○   信号可用时：模块一发挥核心作用。它通过提供更精确的 LEO 卫星位置，确保了导航系
+
+      统能够达到的基准精度上限。
+
+  ○   信号中断时：模块二发挥核心作用。它通过智能补偿 INS 误差，确保了系统在失去外部
+
+      信号源时的性能下限，极大地提升了系统的鲁棒性和连续性。
+
+2. 协同性：它们共同为一个统一的导航融合框架服务，并形成一个良性循环。
+
+  ○   模块一的输出（更精确的卫星位置）使得在信号可用时，主导航滤波器能够得到更准确
+
+      的定位结果。
+
+  ○   这个更准确的定位结果，反过来又为模块二提供了更高质量的“监督标签”（Ground
+
+      Truth），使其能够更精确地学习 INS 的误差模式。
+
+  ○   最终，一个训练得更好的模块二，能在信号中断时提供更可靠的补偿，从而帮助系统更
+
+      快地在信号恢复后重新锁定和收敛。
+
+
+综上所述，模块一保证了“有信号”时的精度，而模块二保障了“没信号”时的连续性。这种“上游
+
+增强”与“下游保障”相结合的设计，使得整个导航系统无论是在理想还是恶劣环境下，都能表现
+
+出卓越的性能。
+
+
+
+
+表 3：所提出的 AI 模型及其在 LEO 导航中针对的问题
+AI 模块   核心技术        目标问题       输入         输出         关键创新
+
+
+
+物理信息状   PINN        增强 LEO     LEO 观测     更精确的       将物理定律
+
+态估计器                轨道预测精      量、IMU 数    LEO 卫星     嵌入神经网
+
+                    度，减少未      据          PVA 状态     络，提高数
+
+                    建模动力学                            据效率、泛
+
+                    误差                               化能力和物
+
+                                                     理一致性
+
+
+
+智能误差补   CNN-        增强         原始 IMU 数   伪          结合 CNN、
+
+偿       LSTM-       GNSS/LEO   据、INS 解    GNSS/LEO   LSTM 和注
+
+        Attention   中断期间的      算状态        位置/速度      意力机制，
+
+                    导航连续性                 修正量        精确学习并
+
+                    与精度                              预测时变的
+
+                                                     INS 误差动
+
+                                                     态
+
+
+
+
+5. 研究验证与性能评估计划
+
+
+本章将详细阐述实施、测试和严格验证所提出的 AI 框架的方法，以确保研究成果的科学有效性。
+
+
+
+
+5.1 高保真度仿真环境
+为了对所提出的框架进行有效验证，需要构建一个能够精确模拟 LEO 导航物理过程的仿真环境。
+
+                                               41           42
+●   星座与动力学仿真：采用开源的 LEO 卫星网络仿真框架（如 Hypatia           或 OpenSN ）生
+
+    成大规模星座的精确轨迹。
+                                               44
+●   信号与信道仿真：利用专业的 GNSS 仿真软件（如 Spirent SimGEN        或开源库 SignalSim
+    45
+         ）生成包含大气延迟、城市多径、信号遮挡等真实物理效应的 GNSS/LEO 信号。
+
+●   传感器仿真：建立 IMU 传感器误差模型，生成带有真实噪声和偏置的惯性测量数据。
+
+
+
+
+5.2 性能指标与基准比较
+
+
+
+●   量化指标：将采用一套全面的指标来评估所提出框架的性能，包括：
+
+    ○     精度：位置、速度和姿态的均方根误差（RMSE）及最大误差。
+
+    ○     收敛性：达到高精度解算所需的时间（例如，PPP 收敛时间）。
+
+    ○     鲁棒性：在不同时长（如 30 秒、60 秒、120 秒）的模拟 GNSS/LEO 信号中断期间的
+
+          性能下降程度。
+
+    ○     完整性：在解算结果不可靠时提供及时告警的能力。
+
+●   基准比较：为了凸显所提出 AI 框架的优越性，将与一系列逐步复杂的基准模型进行严格比
+
+    较：
+
+    1. 基准 1（纯 INS）：独立的 INS 解算，用于量化基线漂移。
+
+    2. 基准 2（经典融合）：基于紧组合 EKF 和 UKF 的 LEO/INS 组合导航。这将作为最先进
+
+          的非 AI 基准。
+
+    3. 基准 3（前沿深度学习）：将一个当前最先进的、用于 INS 误差补偿的深度学习模型
+
+          （例如，基于 LSTM 的模型）与标准的 EKF 相结合。这将用于验证本研究集成框架的
+
+          优越性。
+6. 预期贡献与深远影响
+
+
+
+
+6.1 科学与技术贡献
+
+
+
+●   PINN 的创新应用：本研究的主要贡献将是首次提出一个综合性的、利用物理信息神经网络
+
+    进行高可靠性卫星导航状态估计的框架，从而弥合传统基于模型的滤波与纯数据驱动的深度
+
+    学习之间的鸿沟。
+
+●   自适应 AI 传感器融合模型：开发一个用于学习 LEO-GNSS 和 IMU 传感器动态、情境感知
+
+    噪声模型的 CNN-LSTM 架构，为经典滤波器中使用的静态协方差矩阵提供一个更优越的替
+
+    代方案。
+
+●   高保真度 LEO-PNT 仿真平台：为本研究验证而开发的集成仿真环境本身，也将成为一个对
+
+    更广泛研究社区有价值的工具。
+
+
+
+
+6.2 深远影响与未来方向
+
+
+
+●   赋能自主系统：本研究有望显著提升自动驾驶汽车、无人机（UAV）和海事系统等自主平台
+
+    的导航可靠性和安全性，尤其是在城市和 GPS 拒止环境中，连续、高完整性的定位是当前
+
+    的主要技术瓶颈。
+
+●   增强关键基础设施韧性：通过提高 LEO-PNT 的性能和鲁棒性，本研究将有助于构建一个更
+
+    具韧性的国家和全球 PNT 基础设施，减少对脆弱的 MEO GNSS 系统的依赖。
+
+●   未来研究方向：所提出的框架将为未来的研究奠定基础，包括 AI 驱动的异常检测（例如，识
+     别欺骗或干扰攻击），以及在 AI 融合框架内集成更多传感器（如视觉、激光雷达）。
+
+
+
+
+7. 论文工作计划
+
+
+本研究计划在 24 个月内完成，具体安排如下：
+
+●    第一阶段（第 1-6 个月）：文献调研与理论学习
+
+●    第二阶段（第 7-12 个月）：仿真平台搭建与数据准备
+
+●    第三阶段（第 13-18 个月）：AI 模块开发与初步测试
+
+●    第四阶段（第 19-22 个月）：系统集成与综合性能评估
+
+●    第五阶段（第 23-24 个月）：论文撰写与答辩
+
+
+
+
+8. 主要参考文献
+
+
+（参考文献列表已包含在先前版本中，此处省略以保持简洁）
+
+
+引用的著作
+
+    1. The Effect of Observation Discontinuities on LEO Real-Time Orbital
+       Prediction Accuracy and Integrity - Navigation, 访问时间为 十月 6, 2025，
+       https://navi.ion.org/custom-print/151785
+    2. What is LEO PNT? | Safran Federal Systems, 访问时间为 十月 5, 2025，
+       https://www.safranfederalsystems.com/leo-pnt
+    3. LEO and GEO Satellites: Differences, Advantages and Challenges in Satellite
+       Connectivity, 访问时间为 十月 5, 2025， https://interseas.es/en/satellites-
+   leo-and-geo-differences-advantages-and-challenges/
+4. Array-Aided Precise Orbit and Attitude Determination of CubeSats using
+   GNSS - Navigation, 访问时间为 十月 6, 2025， https://navi.ion.org/custom-
+   print/149734
+5. Comparison of Kalman Filters for Inertial Integrated Navigation -
+   ResearchGate, 访问时间为 十月 5, 2025，
+   https://www.researchgate.net/publication/332109711_Comparison_of_Kalman
+   _Filters_for_Inertial_Integrated_Navigation
+6. Deep Learning for Inertial Positioning: A Survey - arXiv, 访问时间为 十月 5,
+   2025， https://arxiv.org/html/2303.03757v3
+7. Towards Improved Inertial Navigation by Reducing Errors Using Deep
+   Learning Methodology - MDPI, 访问时间为 十月 6, 2025，
+   https://www.mdpi.com/2076-3417/12/7/3645
+8. (PDF) Improving Adaptive Kalman Estimation in GPS/INS Integration, 访问时间
+   为 十月 5, 2025，
+   https://www.researchgate.net/publication/215530687_Improving_Adaptive_Ka
+   lman_Estimation_in_GPSINS_Integration
+9. (PDF) Artificial Neural Networks for Navigation Systems: A Review of ..., 访问
+   时间为 十月 5, 2025，
+   https://www.researchgate.net/publication/369724968_Artificial_Neural_Netw
+   orks_for_Navigation_Systems_A_Review_of_Recent_Research
+10. “The Review of Control and Navigation Using ML and AI techniques” -
+   Journal of Information Systems Engineering and Management, 访问时间为 十
+   月 5, 2025， https://jisem-
+   journal.com/index.php/journal/article/download/5877/2746/9741
+11. A multi-strategy optimized deep learning approach for INS/GNSS ..., 访问时间
+   为 十月 5, 2025，
+   https://www.researchgate.net/publication/394828577_A_multi-
+   strategy_optimized_deep_learning_approach_for_INSGNSS_error_compensatio
+   n_during_GNSS_Outages
+12. A Method for Assisting GNSS/INS Integrated Navigation System during GNSS
+   Outage Based on CNN-GRU and Factor Graph - MDPI, 访问时间为 十月 5,
+   2025， https://www.mdpi.com/2076-3417/14/18/8131
+13. Optimizing GNSS/INS Integrated Navigation: A Deep Learning Approach for
+   Error Compensation | Request PDF - ResearchGate, 访问时间为 十月 6,
+   2025，
+   https://www.researchgate.net/publication/385122634_Optimizing_GNSSINS_I
+   ntegrated_Navigation_A_Deep_Learning_Approach_for_Error_Compensation
+14. Inertial Navigation Meets Deep Learning: A Survey of Current Trends and
+   Future Directions, 访问时间为 十月 6, 2025，
+   https://arxiv.org/html/2307.00014v2
+15. A Novel Machine Learning-Based ANFIS Calibrated RISS/GNSS Integration
+   for Improved Navigation in Urban Environments - PMC, 访问时间为 十月 6,
+   2025， https://pmc.ncbi.nlm.nih.gov/articles/PMC10974180/
+16. Full article: LEO Enhanced Global Navigation Satellite System ..., 访问时间为
+   十月 5, 2025，
+   https://www.tandfonline.com/doi/full/10.1080/10095020.2021.1978277
+17. Initial Assessment of Precise Point Positioning with LEO Enhanced Global
+   Navigation Satellite Systems (LeGNSS) - MDPI, 访问时间为 十月 6, 2025，
+   https://www.mdpi.com/2072-4292/10/7/984
+18. Review of the LEO Orbit Determination Using GNSS and Application Prospect
+   in TT&C, 访问时间为 十月 6, 2025，
+   https://www.researchgate.net/publication/360446417_Review_of_the_LEO_O
+   rbit_Determination_Using_GNSS_and_Application_Prospect_in_TTC
+19. A Review on Precise Orbit Determination of Various LEO Satellites - CEUR-
+   WS.org, 访问时间为 十月 6, 2025， https://ceur-ws.org/Vol-2880/paper6.pdf
+20. Precise Orbit Determination of LEO Satellites Based on Undifferenced GNSS
+   Observations | Journal of Surveying Engineering | Vol 148, No 1 - ASCE
+   Library, 访问时间为 十月 6, 2025，
+   https://ascelibrary.org/doi/10.1061/%28ASCE%29SU.1943-5428.0000382
+21. Kalman filter - Wikipedia, 访问时间为 十月 5, 2025，
+   https://en.wikipedia.org/wiki/Kalman_filter
+22. A Novel Unscented Kalman Filter Strategy To Enhance Navigation System
+   Performance, 访问时间为 十月 5, 2025，
+   https://www.researchgate.net/publication/364028945_A_Novel_Unscented_K
+   alman_Filter_Strategy_To_Enhance_Navigation_System_Performance
+23. Doppler Positioning with LEO Satellites Using Unscented Kalman Filter, 访问
+   时间为 十月 5, 2025，
+   https://www.ion.org/publications/abstract.cfm?articleID=19824
+24. Unscented Kalman Filter with a Nonlinear Propagation Model for Navigation
+   Applications, 访问时间为 十月 5, 2025， https://arxiv.org/html/2507.10082v3
+25. Unscented Kalman filter application in personal navigation - SPIE Digital
+   Library, 访问时间为 十月 5, 2025，
+   https://www.spiedigitallibrary.org/conference-proceedings-of-
+   spie/11442/2564984/Unscented-Kalman-filter-application-in-personal-
+   navigation/10.1117/12.2564984.full
+26. GPS IMU Sensor Fusion: Elevating Precision in Modern Navigation Systems,
+   访问时间为 十月 5, 2025， https://www.pnisensor.com/gps-imu-sensor-
+   fusion-elevating-precision-in-modern-navigation-systems/
+27. (PDF) Improving EKF based IMU/GNSS fusion using Machine Learning for
+   IMU denoising, 访问时间为 十月 5, 2025，
+   https://www.researchgate.net/publication/382985802_Improving_EKF_based
+   _IMUGNSS_fusion_using_Machine_Learning_for_IMU_denoising
+28. A Comprehensive Review of GNSS/INS Integration Techniques for Land and
+   Air Vehicle Applications - MDPI, 访问时间为 十月 5, 2025，
+   https://www.mdpi.com/2076-3417/13/8/4819
+29. An Improved Unscented Kalman Filter Applied to Positioning and Navigation
+   of Autonomous Underwater Vehicles - MDPI, 访问时间为 十月 5, 2025，
+   https://www.mdpi.com/1424-8220/25/2/551
+30. Deep Learning of GNSS Signal Correlation, 访问时间为 十月 5, 2025，
+   https://par.nsf.gov/servlets/purl/10230662
+31. AI tackles GNSS errors in urban and rough terrains - EurekAlert!, 访问时间为
+   十月 5, 2025， https://www.eurekalert.org/news-releases/1077140
+32. Improving GNSS Positioning Correction Using Deep Reinforcement ..., 访问时
+   间为 十月 5, 2025， https://navi.ion.org/content/71/4/navi.667
+33. GNSS Multipath Mitigation Method Based on K-means Classification in Urban
+   Environment, 访问时间为 十月 6, 2025，
+   https://www.researchgate.net/publication/358084599_GNSS_Multipath_Mitig
+   ation_Method_Based_on_K-means_Classification_in_Urban_Environment
+34. Enhancing GNSS PPP Algorithms With AI: Towards Mitigating Multipath
+   Effects, 访问时间为 十月 6, 2025， https://enc-series.org/2024/wp-
+   content/uploads/2025/05/Sciforum-094593-commetcial-formatted.pdf
+35. Enhancing GNSS PPP Algorithms with AI: Towards Mitigating Multipath
+   Effects - MDPI, 访问时间为 十月 6, 2025， https://www.mdpi.com/2673-
+   4591/88/1/56
+36. Multipath Mitigation via Clustering for Position Estimation Refinement in
+   Urban Environments - NASA Technical Reports Server (NTRS), 访问时间为 十
+   月 6, 2025， https://ntrs.nasa.gov/citations/20240001051
+37. Enhancing GNSS PPP Algorithms with AI: Mitigating Multipath Effects -
+   Sciforum, 访问时间为 十月 6, 2025， https://sciforum.net/paper/view/18499
+38. Artificial Neural Networks for Navigation Systems: A Review of Recent
+   Research - MDPI, 访问时间为 十月 5, 2025， https://www.mdpi.com/2076-
+   3417/13/7/4475
+39. AI at the Core of 6G Integrating Multi-Orbit LEO Satellites and ..., 访问时间为
+   十月 5, 2025，
+   https://www.researchgate.net/publication/390113506_AI_at_the_Core_of_6G_
+   Integrating_Multi-Orbit_LEO_Satellites_and_Terrestrial_Networks
+40. End-to-End Autonomous Navigation Based on Deep Reinforcement Learning
+   with a Survival Penalty Function - MDPI, 访问时间为 十月 5, 2025，
+   https://www.mdpi.com/1424-8220/23/20/8651
+41. snkas/hypatia: Low earth orbit (LEO) satellite network simulation framework.
+   - GitHub, 访问时间为 十月 5, 2025， https://github.com/snkas/hypatia
+42. OpenSN: An Open Source Library for Emulating LEO Satellite Networks -
+   arXiv, 访问时间为 十月 5, 2025， https://arxiv.org/html/2507.03248v1
+43. OpenSN: An Open Source Library for Emulating LEO Satellite Networks -
+   Events, 访问时间为 十月 5, 2025，
+   https://conferences.sigcomm.org/events/apnet2024/papers/OpenSNAnOpen
+   SourceLibraryforEmulatingLEOSatelliteNetworks.pdf
+44. GNSS Simulator, Reliable Results, Faster - GSS7000 - Spirent, 访问时间为 十
+   月 5, 2025， https://www.spirent.com/products/gnss-simulator-gss7000
+45. globsky/SignalSim: A multi-stage GNSS signal and data simulator - GitHub,
+   访问时间为 十月 5, 2025， https://github.com/globsky/SignalSim
+

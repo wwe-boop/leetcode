@@ -1,0 +1,41 @@
+{
+  "keys": [
+    "observations",
+    "ground_truth",
+    "timestamps",
+    "imu_data",
+    "pseudoranges",
+    "sat_positions",
+    "num_samples"
+  ],
+  "shapes": {
+    "observations": [
+      1200,
+      18
+    ],
+    "ground_truth": [
+      1200,
+      10
+    ],
+    "timestamps": [
+      1200,
+      1
+    ],
+    "imu_data": [
+      1200,
+      6
+    ],
+    "pseudoranges": [
+      1200,
+      10
+    ],
+    "sat_positions": [
+      1200,
+      10,
+      3
+    ],
+    "num_samples": [
+      1
+    ]
+  }
+}

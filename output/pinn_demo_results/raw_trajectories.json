@@ -1,0 +1,11 @@
+{
+  "config": {
+    "num_trajectories": 1,
+    "gnss_rate": 1.0,
+    "imu_rate": 100.0,
+    "duration_hours": 0.1,
+    "noise_level": 0.1
+  },
+  "num_trajectories": 1,
+  "data_info": "Generated 1 trajectories"
+}

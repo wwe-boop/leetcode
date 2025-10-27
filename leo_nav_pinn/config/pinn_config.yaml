@@ -1,0 +1,55 @@
+# PINN模型配置
+pinn:
+  # 网络架构
+  architecture:
+    input_dim: 20  # 观测维度 + 时间
+    hidden_dim: 128
+    output_dim: 9  # [x, y, z, vx, vy, vz, roll, pitch, yaw]
+    num_layers: 3
+    activation: "tanh"
+    
+  # 物理约束权重
+  loss_weights:
+    lambda_data: 1.0
+    lambda_physics: 0.1
+    lambda_geometry: 0.05
+    lambda_ins: 0.05
+    lambda_orbit: 0.0  # 接收机侧默认不启用
+    
+  # 训练配置
+  training:
+    batch_size: 64
+    learning_rate: 0.001
+    num_epochs: 100
+    optimizer: "adam"
+    scheduler: "cosine"
+    gradient_clip: 1.0
+    
+  # 物理参数
+  physics:
+    # 地球参数
+    GM: 3.986004418e14  # m³/s²
+    earth_radius: 6371000.0  # m
+    earth_rotation_rate: 7.2921159e-5  # rad/s
+    
+    # 光速
+    c: 299792458.0  # m/s
+    
+    # IMU参数
+    imu:
+      gyro_bias_instability: 10.0  # deg/h
+      gyro_arw: 0.2  # deg/√h
+      accel_bias_instability: 0.05  # mg
+      accel_vrw: 0.05  # m/s/√h
+      sampling_rate: 100.0  # Hz
+      
+  # 不确定性估计
+  uncertainty:
+    enabled: true
+    min_uncertainty: 1e-6
+    
+  # 自动微分
+  autodiff:
+    create_graph: true
+    retain_graph: true
+

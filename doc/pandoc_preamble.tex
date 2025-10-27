@@ -1,0 +1,26 @@
+% Pandoc LaTeX preamble for thesis layout fixes
+% - Force figure/table placement near text
+% - Prevent floats crossing section boundaries
+% - Improve table/figure captions
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{etoolbox}
+\usepackage{booktabs}
+\usepackage{caption}
+
+% Default float placement
+\floatplacement{figure}{H}
+\floatplacement{table}{H}
+
+% Prevent floats from moving across chapters/sections
+\preto\chapter{\FloatBarrier}
+\preto\section{\FloatBarrier}
+\preto\subsection{\FloatBarrier}
+\preto\subsubsection{\FloatBarrier}
+
+% Caption names in Chinese (optional; comment if undesired)
+\captionsetup[figure]{name=图}
+\captionsetup[table]{name=表}
+
+% Center captions
+\captionsetup{justification=centering}

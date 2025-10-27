@@ -1,0 +1,48 @@
+{
+  "timestamp": "20251010_183653",
+  "total_time_seconds": 0.03285384178161621,
+  "test_results": {
+    "quaternion_test": {
+      "state_dim": 16,
+      "quaternion_normalized": true,
+      "rotation_matrix_valid": true,
+      "prediction_stable": true
+    },
+    "consistency_test": {
+      "trajectories_generated": 3,
+      "consistency_rate": 100.0,
+      "pseudorange_range": [
+        -358.67049292088535,
+        12081817.455918206
+      ],
+      "offset_applied_km": 5.557544880496993
+    },
+    "performance_test": {
+      "mean_error_m": 1594.3712076369982,
+      "std_error_m": 283.6341216238884,
+      "trajectories_tested": 3,
+      "max_error_m": 1898.2591457142507,
+      "min_error_m": 1215.68605741948
+    },
+    "noise_test": {
+      "gnss_noise_horizontal_cov": 2500.0,
+      "gnss_noise_vertical_cov": 10000.0,
+      "gnss_noise_horizontal_std_m": 50.0,
+      "gnss_noise_vertical_std_m": 100.0,
+      "process_noise_valid": true,
+      "covariance_positive_definite": true
+    }
+  },
+  "summary": {
+    "quaternion_implementation": "✅ 通过",
+    "data_consistency": "✅ 通过",
+    "ekf_performance": "✅ 通过",
+    "noise_model": "✅ 通过"
+  },
+  "key_improvements": [
+    "四元数姿态表示，避免奇点问题",
+    "更真实的噪声模型参数",
+    "修复数据生成一致性问题",
+    "改进的状态转移矩阵"
+  ]
+}

@@ -1,0 +1,70 @@
+# 实验配置文件
+experiment:
+  name: "leo_nav_pinn_baseline"
+  seed: 42
+  device: "cuda"  # cuda, cpu, mps
+  
+# 数据配置
+data:
+  simulation:
+    duration_hours: 24
+    sampling_rate_gnss: 1.0  # Hz
+    sampling_rate_imu: 100.0  # Hz
+    noise_level: 0.1
+    
+  real_world:
+    data_path: "data/real_world/"
+    
+# 场景配置
+scenarios:
+  - name: "ideal_conditions"
+    satellite_count: 12
+    noise_level: 0.1
+    multipath: false
+    jamming: false
+    duration_hours: 24
+    
+  - name: "urban_canyon"
+    satellite_count: 6
+    noise_level: 0.5
+    multipath: true
+    building_blockage: 0.3
+    duration_hours: 12
+    
+  - name: "high_dynamics"
+    platform_velocity: 200  # m/s
+    acceleration: 10  # m/s²
+    jerk: 5  # m/s³
+    duration_hours: 2
+    
+  - name: "gnss_outage"
+    outage_duration: 60  # seconds
+    outage_frequency: 300  # seconds
+    duration_hours: 6
+
+# 评估指标
+metrics:
+  accuracy:
+    - "horizontal_accuracy"
+    - "vertical_accuracy"
+    - "3d_accuracy"
+  timing:
+    - "ttff"
+    - "convergence_time"
+    - "reacquisition_time"
+  robustness:
+    - "outage_performance"
+    - "multipath_tolerance"
+    - "anomaly_detection"
+  physics:
+    - "ranging_residual"
+    - "ins_residual"
+    - "constraint_violation_rate"
+    
+# 输出配置
+output:
+  save_path: "results/"
+  save_models: true
+  save_plots: true
+  save_metrics: true
+

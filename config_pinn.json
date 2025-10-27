@@ -1,0 +1,162 @@
+{
+  "description": "PINN LEO卫星导航系统配置文件",
+  "version": "1.0",
+  "author": "PINN Navigation Team",
+
+  "system": {
+    "device": "auto",
+    "output_dir": "output/pinn_custom_results",
+    "random_seed": 42,
+    "log_level": "INFO"
+  },
+
+  "data": {
+    "description": "数据生成和预处理配置",
+    "num_trajectories": 5,
+    "gnss_rate": 1.0,
+    "imu_rate": 100.0,
+    "duration_hours": 1.0,
+    "noise_level": 0.08,
+    "satellite_config": {
+      "num_satellites": 10,
+      "orbit_altitude_km": 550,
+      "orbital_period_minutes": 90,
+      "inclination_degrees": 53
+    },
+    "noise_models": {
+      "gnss_pseudorange_std": 3.0,
+      "imu_accel_std": 0.1,
+      "imu_gyro_std": 0.01,
+      "clock_bias_meters": 1000.0
+    }
+  },
+
+  "model": {
+    "description": "PINN模型架构配置",
+    "network": {
+      "fourier_k": 6,
+      "hidden_dim": 128,
+      "num_layers": 3,
+      "activation": "SiLU",
+      "dropout": 0.0
+    },
+    "physics": {
+      "geometry_delta": 30.0,
+      "geometry_scale": 1.0,
+      "use_sagnac": true,
+      "rate_weight": 0.1,
+      "gravity_model": "WGS84"
+    },
+    "uncertainty": {
+      "predict_var_head": true,
+      "uncertainty_alpha": 0.1,
+      "uncertainty_beta": 0.05
+    }
+  },
+
+  "training": {
+    "description": "训练过程配置",
+    "optimization": {
+      "epochs": 50,
+      "learning_rate": 1e-3,
+      "weight_decay": 1e-5,
+      "scheduler": {
+        "type": "StepLR",
+        "step_size": 20,
+        "gamma": 0.5
+      }
+    },
+    "strategy": {
+      "window_size": 20,
+      "window_overlap": 0.5,
+      "inner_steps": 5,
+      "inner_lr": 5e-3,
+      "gradient_clip_norm": 1.0
+    },
+    "loss_weights": {
+      "geometry_weight": 1.0,
+      "continuity_weight": 1.5,
+      "bd_reg_weight": 1e-4,
+      "physics_weight": 0.1
+    },
+    "advanced": {
+      "use_pdop_weights": true,
+      "use_lbfgs_refine": true,
+      "lbfgs_iters": 15,
+      "lbfgs_sample_windows": 8,
+      "early_stopping": {
+        "patience": 10,
+        "min_delta": 1e-6
+      }
+    }
+  },
+
+  "evaluation": {
+    "description": "评估和测试配置",
+    "metrics": [
+      "RMSE",
+      "MAE",
+      "Max_Error",
+      "95th_Percentile",
+      "Convergence_Time"
+    ],
+    "outage_simulation": {
+      "enable": true,
+      "outage_duration_seconds": [30, 60, 120],
+      "outage_probability": 0.1
+    },
+    "visualization": {
+      "create_plots": true,
+      "plot_types": [
+        "training_curves",
+        "trajectory_comparison",
+        "error_analysis",
+        "uncertainty_bounds",
+        "residual_acceleration"
+      ],
+      "save_format": ["png", "pdf"]
+    }
+  },
+
+  "scenarios": {
+    "description": "不同测试场景配置",
+    "urban_canyon": {
+      "description": "城市峡谷环境",
+      "gnss_availability": 0.6,
+      "multipath_error": 5.0,
+      "noise_level": 0.15
+    },
+    "open_sky": {
+      "description": "开阔天空环境",
+      "gnss_availability": 0.95,
+      "multipath_error": 1.0,
+      "noise_level": 0.05
+    },
+    "indoor_transition": {
+      "description": "室内外过渡",
+      "gnss_availability": 0.3,
+      "outage_duration": 300,
+      "noise_level": 0.2
+    }
+  },
+
+  "debugging": {
+    "description": "调试和开发配置",
+    "enable_debug": false,
+    "save_intermediate": false,
+    "profile_performance": false,
+    "validate_gradients": false,
+    "quick_test": {
+      "enable": false,
+      "duration_minutes": 5,
+      "epochs": 3
+    }
+  },
+
+  "comments": {
+    "model_notes": "更大的fourier_k和hidden_dim可提高精度但增加计算成本",
+    "training_notes": "inner_steps控制每个窗口的优化精度，更多步数=更高精度",
+    "physics_notes": "启用Sagnac改正可提高高精度应用的准确性",
+    "performance_notes": "GPU训练比CPU快10-50倍，建议使用CUDA"
+  }
+}

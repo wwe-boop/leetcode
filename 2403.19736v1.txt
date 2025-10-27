@@ -1,0 +1,517 @@
+                                                    Physics-Informed Neural Networks for Satellite State
+                                                                       Estimation
+                                                                     Jacob Varey                                 Jessica D. Ruprecht                                      Michael Tierney
+                                                                MIT Lincoln Laboratory                        MIT Lincoln Laboratory                                  MIT Lincoln Laboratory
+                                                                jacob.varey@ll.mit.edu                       jessica.ruprecht@ll.mit.edu                              michael.kotson@ll.mit.edu
+                                                                                                                 Ryan Sullenberger
+                                                                                                              MIT Lincoln Laboratory
+                                                                                                           ryan.sullenberger@ll.mit.edu
+arXiv:2403.19736v1 [astro-ph.IM] 28 Mar 2024
+
+
+
+
+                                               Abstract—The Space Domain Awareness (SDA) community rou-                               noise. Similarly, after propagating the bestfit physics model for
+                                               tinely tracks satellites in orbit by fitting an orbital state to                       five days beyond the fit span of the observations, the propagated
+                                               observations made by the Space Surveillance Network (SSN).                             position of the satellite using the physicsonly model was wrong
+                                               In order to fit such orbits, an accurate model of the forces that                      by 3860 km, compared to the PINN which had an error of only
+                                               are acting on the satellite is required. Over the past several                         164 km.
+                                               decades, highquality, physicsbased models have been developed
+                                               for satellite state estimation and propagation. These models
+                                               have widely varying degrees of fidelity: some only account for
+                                               twobody Keplerian motion, while others consider highly accu-                                                      TABLE OF C ONTENTS
+                                               rate Earth gravity models, atmospheric drag, solar radiation
+                                               pressure (SRP), perturbations from the Sun, Moon, and other                            1. I NTRODUCTION . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            1
+                                               celestial bodies, etc. These models are exceedingly good at
+                                               estimating and propagating orbital states for nonmaneuvering                           2. S IMULATING O BSERVATION DATA . . . . . . . . . . . . . . .                                    3
+                                               satellites; however, there are several classes of anomalous ac-                        3. T ECHNICAL A PPROACH . . . . . . . . . . . . . . . . . . . . . . . . . .                       4
+                                               celerations that a satellite might experience which are not
+                                               wellmodeled. For example, satellites using lowthrust electric                          4. R ESULTS . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   5
+                                               propulsion to modify their orbit, or pieces of debris which have                       5. S UMMARY . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       6
+                                               extremely High AreatoMass Ratios (HAMR) that experience
+                                               SRP effects beyond what is accounted for in existing models.                           ACKNOWLEDGMENTS . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     7
+                                               PhysicsInformed Neural Networks (PINNs) are a valuable tool                            R EFERENCES . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       7
+                                               for these classes of satellites as they combine physics models with                    B IOGRAPHY . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      8
+                                               Deep Neural Networks (DNNs), which are highly expressive and
+                                               versatile function approximators. By combining a physics model
+                                               with a DNN, the machine learning model need not learn the
+                                               fundamental physics of astrodynamics, which results in more                                                          1. I NTRODUCTION
+                                               efficient and effective utilization of machine learning resources
+                                               to solve for only the unmodeled dynamics. This paper details                           For decades the 18th Space Defense Squadron (18th SDS),
+                                               the application of PINNs to estimate the orbital state and a                           a component of the United States Department of Defense
+                                               continuous, lowamplitude anomalous acceleration profile for                            (DoD), has maintained a catalog of space objects [1]. The
+                                               satellites. Anglesonly observation data is simulated for satellites                    Department of Commerce (DoC) has recently been tasked
+                                               near Geosynchronous Orbit (GEO). This simulation first prop-                           with providing Space Traffic Management (STM) services
+                                               agates the satellite in time using a physics model coupled with                        to commercial space operators [2]. While satellite owners
+                                               an arbitrary acceleration profile, and then simulates realistic,                       and operators usually have exquisite telemetry from their
+                                               anglesonly observations of the satellite as would be measured
+                                               by a groundbased optical telescope. This arbitrary accelera-                           satellites, these government organizations generally do not
+                                               tion profile could represent a lowthrust orbit maneuver or a                           have access to that information. Instead, the Space Domain
+                                               difficulttomodel SRP effect on a HAMR object, and is used                              Awareness (SDA) community relies on observations of each
+                                               for generating truth data. The PINN is trained to learn the                            Resident Space Object (RSO) from the Space Surveillance
+                                               unknown acceleration by minimizing the mean square error of                            Network (SSN)— a suite of optical and radar sensors ded-
+                                               the observations. We evaluate the performance of pure physics                          icated to space surveillance [3]. The 18th SDS maintains
+                                               models with PINNs in terms of their observation residuals and                          a satellite’s orbit by fitting an orbital state— either a Two
+                                               their propagation accuracy beyond the fit span of the obser-                           Line Element (TLE) set or position and velocity vectors—
+                                               vations. For a twoday simulation of a GEO satellite using an                           to observations correlated with the object. That orbital state
+                                               unmodeled acceleration profile on the order of 10−8 km/s2 ,                            is used to predict where the satellite will be in the future so
+                                               the bestfit physics model resulted in observation residuals with                       that new observations can be correlated with the satellite.
+                                               a rootmeansquare error of 123 arcsec, while the bestfit PINN
+                                               had an error of 1.00 arcsec, comparable to the measurement
+                                                                                                                                      For the first several decades after sending the first satellites
+                                                                                                                                      into Earth orbit, the challenge of maintaining knowledge
+                                               979-8-3503-0462-6/24/$31.00 ©2024 IEEE                                                 of where each satellite was in space was driven by our
+                                               DISTRIBUTION STATEMENT A. Approved for public release. Distribu-                       lack of understanding of the natural forces acting on the
+                                               tion is unlimited.                                                                     satellite. More recently, high-fidelity physical models have
+                                               Research was sponsored by the United States Air Force Research Laboratory              been developed which can be used to quickly and accurately
+                                               and the Department of the Air Force Artificial Intelligence Accelerator and
+                                               was accomplished under Cooperative Agreement Number FA8750-19-2-                       predict where a satellite will be at any time, assuming the
+                                               1000. The views and conclusions contained in this document are those of                satellite is not actively using thrusters to change its orbit.
+                                               the authors and should not be interpreted as representing the official policies,       For example, the Special General Perturbations 4 (SGP4)
+                                               either expressed or implied, of the Department of the Air Force or the U.S.            propagator, which is used to predict a satellite’s position and
+                                               Government. The U.S. Government is authorized to reproduce and distribute
+                                               reprints for Government purposes notwithstanding any copyright notation                velocity from a TLE, models Earth gravity, atmospheric drag,
+                                               herein.                                                                                and gravitational perturbations due to the Sun and Moon, but
+                                                                                                                                  1
+does not account for satellite thrust [4]. Since the early days
+of human utilization of space, the assumption that a satellite
+is not actively thrusting has been violated exceedingly often.
+The vast majority of space missions today maintain a precise
+orbit using some form of thrust. In particular, electric propul-
+sion (ion propulsion, Hall effect thrusters, pulsed plasma
+thrusters, etc.) are often utilized due to their increased fuel
+efficiency; the mass savings from requiring less fuel translates
+directly into more affordable satellite systems.
+One important difference between electric propulsion sys-
+tems and chemical thrusters is that chemical thrusters can
+achieve a large acceleration in a matter of seconds, while
+electric propulsion systems apply low thrust continuously for
+minutes to days. This difference is depicted in Figure 1.
+Any amount of thrust violates the assumptions made by the
+physical model used to propagate the satellite’s state from
+one time to another; however, the satellite’s new orbit can be
+fit from post-maneuver observations. For satellites that use
+chemical thrusters to apply a large acceleration over a short
+period of time, the maneuvers are nearly instantaneous, or
+impulsive, and the satellite quickly changes from one orbit
+to another. As long as there are a sufficient number of new
+observations of the satellite after the maneuver, the satellite’s
+new orbit can be determined because it is once again not
+thrusting in violation of the assumptions of the physical
+model. Because the change in orbital state happens rapidly
+for impulsive maneuvers, there is a window of opportunity                 Figure 1. A diagram illustrating orbital state changes using
+to task sensors, correlate new observations of the satellite,               impulsive and continuous thrust maneuvers. The regions
+and estimate a new, post-maneuver state; this is difficult for             shown by straight blue lines represent times in which the
+satellites that are continuously thrusting for long periods of             satellite is not thrusting, and is thus on a constant-energy
+time. Because continuously thrusting satellites spend long                   orbit that is well-modeled by current propagators. The
+periods of time violating the assumptions of the physical                    regions shown in red are those in which the satellite is
+model, by the time the maneuver has finished and a new orbit              thrusting and the assumption of the propagators is violated.
+can be fit, the satellite may be be very far from where it was
+when the maneuver started, making the process of tasking
+and positively correlating new observations to the satellite’s
+previous orbital state difficult.
+
+Satellites employing electric propulsion for slow orbital ma-             the same propulsion system for station-keeping in GEO [5].
+neuvers are difficult to maintain using pure physics models               Maintaining an orbital state on such a satellite during the
+such as those built into SGP4. Because these models do not                orbital transfer period is more difficult than during the station-
+account for the RSO actively thrusting, the best-fit orbital              keeping period due to the magnitude and duration of the
+state does not fit the observation data well and cannot be used           acceleration exerted by the thrusters. The goal of this work is
+to extrapolate far into the future. In practice, these satellite          to enhance the predictive power of an orbital state such that
+states are maintained with significant manual intervention.               it can be used to task sensors and correlate new observations
+The process is the same as for any satellite: a new state is fit to       further into the future as compared to current models. That is,
+a span of observations, which is then used to task sensors and            it is not necessary for the model to accurately predict where
+correlate new observations. But because the state is a poor fit           the satellite is for the entire eight month orbital transfer. In-
+to the data, and because it does not extrapolate well into the            stead, the model needs to be able to accurately predict where
+future, this process must be repeated often to keep up with               the satellite will be a small number of days into the future–
+the ever-changing orbital state. If new observations of the               long enough to task sensors to collect new observations, or to
+satellite are not received quickly (e.g. due to a weather outage          positively identify serendipitous observations to the satellite.
+at an optical sensor site), it is possible that the RSO will be
+lost entirely. Sometimes new observations of the satellite are            Let the thrust profile be the magnitude and direction of the
+obtained, but they fail to correlate with the satellite’s stale           satellite’s thrust vector as a function of time. The goal of this
+orbital state, and the observations will instead become an                paper is to demonstrate the utility of Physics-Informed Neural
+uncorrelated track (UCT). This challenge can be mitigated                 Networks (PINNs) for describing the totality of the dynamics
+by estimating the satellite thrust as part of the orbit fitting           for a thrusting satellite.
+process, making it possible to recover maneuvering objects
+despite a gap in observations.                                            A PINN in the context of this paper refers to a model that
+                                                                          combines physics and machine learning (ML), often a Deep
+Electric propulsion systems are now used for both small,                  Neural Network (DNN). This area of research is referred to as
+station-keeping maneuvers, as well as large, orbital transfer             Knowledge-Informed Machine Learning [6]. Physical models
+maneuvers. Eutelsat 115 West B is an example of a satellite               are mathematical equations which have been developed and
+which used electric propulsion to raise its orbit from LEO                refined over time to accurately describe the physical world. In
+to GEO over the course of nearly eight months using four                  contrast, DNNs are highly expressive and versatile function
+Xenon Ion Propulsion System (XIPS) engines and now uses                   approximators. By utilizing a PINN, the ML model need not
+                                                                          relearn the fundamental physics, and can focus on learning
+                                                                      2
+just the deviations from the physical model present in the              body, aP is the acceleration due to natural perturbing forces
+data, which is a more efficient use of ML resources. PINNs              (e.g. non-uniformities in Earth’s gravitational field, SRP,
+are an attractive solution for modeling the dynamics of a               Sun and Moon gravity, etc.), and aT is any acceleration the
+thrusting satellite because they combine the known physics              satellite is itself exerting via its thrusters. Precise physical
+(i.e. astrodynamics), which describes the natural forces                models exist for the first two terms of equation 4. The thrust
+acting on the satellite, with an ML model for describing the            component is often ignored, but modeling the satellite’s thrust
+satellite thrust profile.                                               profile is required to accurately integrate the dynamics for a
+                                                                        maneuvering object. The goal of this work is to demonstrate a
+Orbit State Fitting and Propagation                                     model architecture that is flexible enough to learn a satellite’s
+                                                                        thrust profile directly from observation data.
+Orbit fitting is the process of tuning the state parameters
+(i.e. the three-dimensional position and velocity vectors) to
+minimize the difference between the predicted and actual
+observations of the satellite. Predicted observations are                     2. S IMULATING O BSERVATION DATA
+generated by propagating the initial state of the satellite to          The first challenge in developing a model that accurately
+the set of time epochs at which observations of the satellite           estimates the dynamics of a continuously thrusting satellite
+have been made and using geometry to compute the expected               is acquiring observation data of such a satellite along with
+observation based on the sensor site location and the sensing           true ephemeris information describing where the satellite is
+modality. For satellite tracking, the most common sensing               as a function of time well into the future. Observation
+modalities are active RF and passive optics. Radar sensors              data is needed because that is all that is typically available
+usually produce precise range and range-rate information,               when fitting an orbit, and the ephemeris data is needed for
+as well as less-precise angle and angle-rate information.               evaluating how well a model is able to extrapolate into the
+Conversely, passive optical telescopes usually produce pre-             future, which is a key measure of performance. Due to
+cise angles-only observations, but cannot determine range or            the need for truth data, the demonstration of the technique
+range-rate. This paper focuses on orbit fitting using simulated         described in this paper is performed using simulated data.
+observations from a single optical sensor observing a satellite
+in Geosynchronous (GEO) orbit, though the methodology is                The simulation creates angles-only observations of a thrust-
+applicable across sensing modalities and orbit regimes.                 ing satellite in GEO as viewed by a ground-based optical
+                                                                        telescope. In this demonstration, the data amounted to thirty
+Orbit propagation broadly falls into two types of techniques:           measurements of right ascension (RA) and declination over
+semi-analytic methods and numerical integration methods.                the course of two days, randomly sampled in time. Sen-
+The former predict how a satellite’s state will evolve based            sor measurement error was added to the observations by
+on in-depth analysis of the perturbing forces acting on the             randomly sampling a Gaussian distribution with zero mean
+satellite and how those forces affect the satellite’s state. Nu-        and 0.5 arcsec standard deviation in both dimensions. The
+merical integration methods differ in that they only estimate           resulting simulated observations in RA and declination are
+the total force acting upon the satellite as a function of the          shown in Figure 2. Note that daytime outages due to solar
+satellite state and time, and then numerically integrate the            exclusion have not been included in the simulated data for
+acceleration using an ordinary differential equation (ODE)              simplicity.
+solver to determine position and velocity as a function of
+time. For the task of propagating a satellite state in time, let        The acceleration profile is chosen to be periodic, with period-
+the state vector be the concatenation of the three-dimensional          icity equal to the satellite’s orbital period, as shown in Figure
+position and velocity vectors of the satellite. The derivative of       3. This acceleration profile would not be useful for a satellite
+the state, then, is simply the velocity and acceleration vectors:       to achieve a specific change in orbit; however, the goal is
+                                                                        to demonstrate that the DNN is capable of learning arbitrary
+                                                                        acceleration profiles, and thus the form of the acceleration
+                                                                      does not matter. Integrating the magnitude of the thrust vector
+                            r                                           over the two-day simulation amounts to a total ∆V ≈ 10 m/s.
+                       X= v                                  (1)
+                              
+                            ṙ   v                                      To understand the feasibility of such a thrust, consider a stan-
+                       Ẋ = v̇ = a                           (2)        dard Evolved Expendable Launch Vehicle (EELV) Secondary
+                                                                        Payload Adapter (ESPA) satellite with mass of 180 kg [9].
+                                                                        For such a satellite, a ∆V of 10 m/s with a burn duration
+                                                                        of two days would require only 10 mN of thrust, which is
+These equations define an ODE with initial conditions (ICs):            well within the capability of most electric propulsion systems.
+                                                                      For example, the XIPS engines that are employed on several
+                              r                                         Boeing 702 class satellites are capable of maximum thrusts
+                        X0 = v                           (3)
+                                     0
+                                                                        of up to 165 mN [10].
+                                                                        A simple two-body physics model was used along with the
+The satellite acceleration can be described with Cowell’s               acceleration profile described above in order to generate truth
+formulation [7]:                                                        data. While this physics model is not accurate enough for
+                                                                        most real applications, it is sufficient for a demonstration of
+                                                                        the methodology. One of the future goals for this research
+                          GM                                            is to incorporate a higher-fidelity physics model and use the
+                  a=−         r + aP + aT                    (4)        model to fit a state to real observations of a thrusting satellite.
+                           r3
+
+where the first term is the two-body equation of motion [8],
+G is the gravitational constant, M is the mass of the primary
+                                                                    3
+Figure 2. Simulated RA and declination observations of the
+satellite over the 48 hour time span used for training both the
+              PINN and the physics-only models.
+
+
+
+                                                                      Figure 4. PyTorch- and TorchDiffEq-based pseudocode for
+                                                                      the coupled model architecture, orbit propagation, and loss
+                                                                           computation. The low-level details of computing
+                                                                           observations and the loss function are abstracted.
+
+
+
+                                                                      To apply knowledge-informed machine learning techniques
+                                                                      to the problem of estimating the total dynamics of a thrusting
+                                                                      satellite, consider that Equation 4 can be broken apart into
+                                                                      two functions:
+
+
+                                                                                          a = f (t, X) + g(t, X)                    (5)
+
+Figure 3. A random periodic acceleration is generated and             where f is a physical model incorporating astrodynamics, and
+applied to the satellite in inertial coordinates to simulate an       g is the instantaneous thrust applied by the satellite, which
+  arbitrary thrust profile. The magnitude of the integrated           will be estimated by a DNN.
+   thrust is chosen to lie within the capability of modern
+                 electric propulsion systems.                         As shown in the pseudocode in Figure 4, the equations of
+                                                                      motion, which combine astrodynamics with the output of a
+                                                                      DNN, are integrated using an ODE solver, starting with an
+                                                                      initial estimate of the satellite’s position and velocity vectors.
+                                                                      These initial conditions are also tuned as part of the parameter
+             3. T ECHNICAL A PPROACH                                  optimization. The output of the ODE solver is the satellite
+                                                                      position and velocity, which can be evaluated at any time
+Ultimately, the goal is to build a model that computes the            within the fit domain.
+total acceleration of a satellite in orbit, including both the
+natural forces and active thrust acting on the satellite. This        Model Training
+could be done with a pure physics model, a pure machine
+learning model, or by combining physics models with ma-               The loss function used for training the coupled model is the
+chine learning models. This section describes how a physical          mean squared error (MSE) of the observation residuals. The
+model— astrodynamics— can be coupled with an ML model                 satellite position and velocity vectors are determined by prop-
+to describe the total dynamics of a thrusting satellite.              agating the initial conditions as described above. From those
+                                                                      position and velocity vectors, along with the sensor position
+By including physical models in a machine learning frame-             and velocity at the same times, the expected observations can
+work, the machine learned model need not learn the behavior           be computed geometrically. These expected observations are
+described by the physics model. For this application, that            then compared to the true observations and the total loss is
+means we can leverage the astrodynamics models that have              computed.
+been developed and refined over the course of many decades
+without needing to relearn those governing equations from             The loss function is back-propagated through the ODE solver
+scratch. The machine learned model need only solve for the            in order to determine the gradient with respect to the model
+deviations from the physical model that best describe the data.       parameters. This technique was first demonstrated with the
+As discussed in Section 1, DNNs are utilized for this work            publication of Neural ODEs [11]. A number of open-source
+because they can be utilized as parameterized, expressive             software packages exist for solving neural ODEs, including
+function approximators.                                               TorchDiffEq [12] and SciML [13], [14]. The model devel-
+                                                                  4
+      Table 1. Hyper-parameters used during training.
+
+                    Parameter              Value
+                Training Epochs            20,000
+              Initial Learning Rate        0.003
+             LR Scheduler Step Size         100
+            LR Scheduler Scale Factor       0.98
+              IC Tuning Frequency           100
+
+
+
+
+                                                                        Figure 6. Scatter plot of the RA and declination residuals
+                                                                        for both the PINN and physics-only models. The PINN is
+                                                                        able to model the arbitrary thrust profile applied, while the
+                                                                         physics-only model, which fails to account for thrust, has
+                                                                                      high residuals over the fit span.
+
+
+
+
+                                                                       by several orders of magnitude before asymptoting to the
+                                                                       noise floor of the observations.
+
+  Figure 5. Training loss as a function of training epoch.             The number of training epochs required for this particular
+                                                                       data was determined after much experimentation. For this
+                                                                       methodology to be used in practice, a more robust training
+                                                                       schedule, including early termination, should be implemented
+                                                                       to ensure that the model training is sufficient and achieves
+oped for this effort is implemented in PyTorch [15] and uses           the expected performance. Additional research is required to
+TorchDiffEq to back-propagate through the ODE solver.                  evaluate the extent to which the model overfits the data, and
+                                                                       how such overfitting can be mitigated. One challenge in this
+The initial position and velocity vectors of the satellite are         domain is the general lack of data– observations of slowly
+also tuned in addition to the DNN parameters as a part                 maneuvering satellites are sparse as explained in Section 1–
+of the model training process. This can be achieved by                 and thus splitting the data into train and test batches would
+either a) including the initial conditions as tunable parameters       further reduce the amount of data used for training.
+within the model, or b) excluding these parameters from the
+model and solving for them separately. Both approaches
+were evaluated as part of this research, and the latter was                                    4. R ESULTS
+found to converge more quickly and consistently to the true
+values of those parameters. Specifically, the initial conditions       Two models were developed and optimized with the loss
+are estimated using a simple batch least-squares fit to the            function described above: 1) a physics-only model that in-
+observation data once every N iterations through the training          cludes two-body equations of motion but does not attempt to
+loop. It was found that fitting the initial conditions every 100       model thrust, and 2) the knowledge informed model architec-
+training steps resulted in good performance.                           ture described in Section 3. The first model was optimized
+                                                                       using simple batch least-squares optimization, while the sec-
+DNN Architecture and Hyper-Parameter Tuning                            ond was tuned using the Adam optimizer algorithm. These
+The acceleration profile to be estimated by the DNN is                 models were then evaluated based on how well they fit the
+                                                                       data and how well they were able to predict the true ephemeris
+shown in Figure 3. The accelerations are not particularly              in the future, beyond the fit span of the training data.
+complicated and should be well-estimated by a model with
+relatively few parameters. The results shown in this paper             Observation Residuals
+were achieved using a simple Multi-Layer Perceptron (MLP)
+[16] with two hidden layers of 100 nodes each and a hyper-             Figure 6 shows a scatter plot of RA and declination observa-
+bolic tangent activation between each layer.                           tion residuals as a function of time, and Figure 7 combines
+                                                                       the residuals for each model into a cumulative distribution.
+As with most machine learning research, the hyper-                     The median observation residual for the physics-informed
+parameters governing training must be tuned to achieve best            model is two orders of magnitude smaller than the physics-
+performance. For this work, the Adam optimizer [17] is                 only model. The physics-informed model has many more
+used to tune the ML model parameters and the learning rate             degrees of freedom to fit the data, which should result in much
+(LR) was gradually decreased throughout training using a               lower observation residuals. Additionally, the pure physics
+fixed-step schedule. Table 1 shows the values of the hyper-            model is fundamentally integrating incorrect dynamics by not
+parameters that were used for training.                                accounting for the thrust exerted by the satellite.
+The loss curve obtained during training of the PINN is shown           The Root Mean Square Error (RMSE) of the PINN was
+in Figure 5. The MSE of the observation residuals decreases            1.00 arcsec, compared to 123 arcsec for the best-fit physics-
+                                                                   5
+   Figure 7. Cumulative distributions of the observation                   Figure 8. Propagation error beyond the fit span of the
+       residuals for physics-only and PINN models.                          observations. While the propagation error grows as a
+                                                                             function of time for both models, the PINN model
+                                                                         outperforms the physics-only model for the full 20 days of
+                                                                         the simulation, sometimes outperforming the physics-only
+Table 2. Extrapolation errors of the pure physics and PINN                     model by as much as two orders of magnitude.
+     models at 1 and 5 days after the last observation.
+
+                                 Physics-Only        PINN
+                                                                        Figure 9 shows the components of the estimated thrust as well
+  Observation RMSE                   123”            1.00”              as the true accelerations used to generate the simulated data.
+                                    397 km          3.35 km             While not perfect, the PINN is clearly capable of learning
+  Propagation Error - 1 day                                             the general shape and scale of the thrust needed to describe
+                                   29.5 m/s        0.384 m/s
+                                                                        the data. The figure indicates that the DNN estimates the
+                                   3860 km          164 km              z-component of the thrust profile better than the x- and y-
+  Propagation Error - 5 day
+                                   285 m/s         12.3 m/s             components. It is not inherently clear why the model is
+                                                                        better able to fit the z-component than the other directions.
+                                                                        One potential reason is that the x- and y- directions are more
+                                                                        coupled in the case of a nearly equatorial GEO satellite, and
+only model, an improvement of two orders of magnitude.                  that there is a larger manifold of solutions that explain the
+By simulating observations with random Gaussian noise,                  observation data equally well.
+characterized by a standard deviation of 0.5 arcsec, the PINN
+adeptly captures the dynamics of the satellite, effectively             It is anticipated that better estimating the individual thrust
+extending its explanatory capacity to the approximate noise             components would require either more precise observations
+floor of the observations.                                              or longer fit spans, as the ability of the model to accurately
+                                                                        estimate the thrust profile depends heavily on the amplitude
+Extrapolation Error                                                     and duration of the thrust as well as the precision of the
+In order to evaluate how well the models predict the true               observations. The extremely small amplitude thrusts modeled
+ephemeris of the satellite in the future, each model was                here integrate to a ∆V of only about 10 m/s over a relatively
+used to propagate the satellite’s state for twenty days from            long burn duration of two days; however, even these very
+the beginning of the simulation and compared with the true              small thrusts cause the satellite to deviate from the expected
+propagated position of the satellite. The Euclidian distance            trajectory determined by a pure physics model significantly.
+between the predicted and true position and velocity was
+computed. This metric is particularly important for this
+application because the utility of the model is largely based on                              5. S UMMARY
+how well the model can be used to predict where the satellite           An increasing number of satellites are employing low-thrust
+will be in the future in order to correlate new observations            propulsion systems for their mission needs. This poses a chal-
+with the satellite’s orbital state. Table 2 gives the propagated
+position and velocity errors for both one day and five days             lenge for maintaining satellite catalogs, as orbit propagation
+                                                                        tools do not attempt to estimate thrust as part of a satellite’s
+after the end of the two day fit span, while Figure 8 shows             orbital state. This paper demonstrated the use of physics-
+the propagation errors for both models during the full twenty           informed neural networks for learning a satellite’s thrust
+days from the start of the simulation.                                  profile along with the typical state vector parameters that best
+DNN Evaluation                                                          fit a set of angles-only observations of the satellite. The PINN
+                                                                        model was shown to produce a better fit to the observations
+One benefit of coupling a physics-based model with a DNN is             by two orders of magnitude, due to the ability of the DNN to
+increased interpretability of the combined model. Evaluating            correctly model the satellite thrust which was not captured in
+the DNN portion of the combined model results in the best               the physics-only model. When the trained physics-only and
+estimate for the satellite thrust as a function of time. For this       PINN models were extrapolated beyond the last observation,
+initial demonstration, the true thrust profile is known because         the PINN model again resulted in consistently better perfor-
+the observation data is simulated, which allows for direct              mance in estimating the spacecraft’s position at future times,
+evaluation of how well the model estimated the thrust profile.          sometimes by as much as two orders of magnitude. These
+                                                                    6
+                                                                           dynamics Specialist Conference and Exhibit, 2006, p.
+                                                                           6753.
+                                                                     [5]   D. Thomas, “A comparison of geo satellites using chem-
+                                                                           ical and electric propulsion,” 2016.
+                                                                     [6]   L. von Rueden, S. Mayer, K. Beckh, B. Georgiev,
+                                                                           S. Giesselbach, R. Heese, B. Kirsch, J. Pfrommer,
+                                                                           A. Pick, R. Ramamurthy, M. Walczak, J. Garcke,
+                                                                           C. Bauckhage, and J. Schuecker, “Informed machine
+                                                                           learning – a taxonomy and survey of integrating prior
+                                                                           knowledge into learning systems,” IEEE Transactions
+                                                                           on Knowledge and Data Engineering, vol. 35, no. 1, pp.
+                                                                           614–633, 2023.
+                                                                     [7]   D. Vallado and W. McClain, Fundamentals of
+                                                                           Astrodynamics and Applications, ser. Fundamentals of
+                                                                           Astrodynamics and Applications. Microcosm Press,
+                                                                           2001. [Online]. Available: https://books.google.com/
+                                                                           books?id=OCkGmwEACAAJ
+                                                                     [8]   E. Gill and O. Montenbruck, Satellite orbits: Models,
+                                                                           methods and applications. Springer, 2013.
+                                                                     [9]   P. Wegner, J. Ganley, and J. Maly, “Eelv secondary
+Figure 9. Comparison of the true acceleration profile with                 payload adapter (espa): providing increased access to
+the estimated acceleration profile learned by the DNN after                space,” in 2001 IEEE Aerospace Conference Proceed-
+                          training.                                        ings (Cat. No.01TH8542), vol. 5, 2001, pp. 2563–2568
+                                                                           vol.5.
+                                                                     [10] D. M. Goebel, J. E. Polk, I. Sandler, I. G. Mikellides,
+                                                                          J. R. Brophy, W. G. Tighe, and K.-R. Chien, “Evalua-
+results suggest that physics-informed neural networks offer               tion of 25-cm xips thruster life for deep space mission
+an alternative approach to flexibly model forces acting upon              applications,” in 31st International Electric Propulsion
+an RSO which are not well-modeled by existing physics-                    Conference (20–24 September 2009, 2009.
+based models and that the inclusion of a DNN component
+can significantly improve the quality of the resulting orbital       [11] R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and
+state.                                                                    D. Duvenaud, “Neural ordinary differential equations,”
+                                                                          Advances in Neural Information Processing Systems,
+                                                                          2018.
+                ACKNOWLEDGMENTS
+                                                                     [12] R. T. Q. Chen, “torchdiffeq,” 2018. [Online]. Available:
+Research was sponsored by the United States Air Force                     https://github.com/rtqichen/torchdiffeq
+Research Laboratory and the Department of the Air Force Ar-
+tificial Intelligence Accelerator and was accomplished under         [13] C. Rackauckas, M. Innes, Y. Ma, J. Bettencourt,
+Cooperative Agreement Number FA8750-19-2-1000. The                        L. White, and V. Dixit, “Diffeqflux.jl-a julia li-
+views and conclusions contained in this document are those                brary for neural differential equations,” arXiv preprint
+of the authors and should not be interpreted as representing              arXiv:1902.02376, 2019.
+the official policies, either expressed or implied, of the De-
+partment of the Air Force or the U.S. Government. The U.S.           [14] C. Rackauckas, Y. Ma, J. Martensen, C. Warner,
+Government is authorized to reproduce and distribute reprints             K. Zubov, R. Supekar, D. Skinner, and A. Ramadhan,
+for Government purposes notwithstanding any copyright no-                 “Universal differential equations for scientific machine
+tation herein.                                                            learning,” arXiv preprint arXiv:2001.04385, 2020.
+                                                                     [15] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury,
+                     R EFERENCES                                          G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga,
+                                                                          A. Desmaison, A. Köpf, E. Yang, Z. DeVito, M. Raison,
+[1] [Online]. Available:       https://www.jtf-spacedefense.              A. Tejani, S. Chilamkurthy, B. Steiner, L. Fang, J. Bai,
+    mil/About-Us/Fact-Sheets/Display/Article/3155799/                     and S. Chintala, “Pytorch: An imperative style, high-
+    18th-space-defense-squadron/                                          performance deep learning library,” 2019.
+[2] U. S. W. House, “Space policy directive-3, national
+    space traffic management policy,” Jun 2018. [Online].            [16] F. Murtagh, “Multilayer perceptrons for classification
+    Available: https://rosap.ntl.bts.gov/view/dot/60966                   and regression,” Neurocomputing, vol. 2, no. 5, pp. 183–
+                                                                          197, 1991.
+[3] L. C. G. Shepherd and A. F. S. Command, “Space
+    surveillance network,” in Shared Space Situational               [17] D. P. Kingma and J. Ba, “Adam: A method for stochas-
+    Awareness Conference, Colorado Sprincs, CO, 2006.                     tic optimization,” arXiv preprint arXiv:1412.6980,
+[4] D. Vallado, P. Crawford, R. Hujsak, and T. Kelso,                     2014.
+    “Revisiting spacetrack report# 3,” in AIAA/AAS Astro-
+                                                                 7
+                      B IOGRAPHY [
+
+                      Jacob Varey received his B.S. and M.S.
+                     degrees in Aerospace Engineering Sci-
+                     ences with a focus in astrodynamics and
+                     satellite navigation from the University
+                     of Colorado at Boulder. He is currently
+                     a researcher at MIT Lincoln Laboratory
+                     in the Artificial Intelligence Technology
+                     group. In his eight years with Lincoln
+                     Laboratory, his research has focused on
+                     remote sensing for space domain aware-
+ness, algorithm development for novel approaches to faint
+signal detection, and deep reinforcement learning in support
+of decision making in the space domain.
+
+                     Jessica D. Ruprecht received a B.S. in
+                    Physics and Planetary Science and an
+                    M.S. in Planetary Science from the Mas-
+                    sachusetts Institute of Technology (MIT).
+                    As Technical Staff in the AI Software
+                    Architectures and Algorithms group at
+                    MIT Lincoln Laboratory, she applies her
+                    background in observational astronomy
+                    to programs in support of Lincoln Lab-
+                    oratory’s space mission. Her current
+research focuses on applying a variety of artificial intelli-
+gence techniques to space problems, including reinforcement
+learning, computer vision, and natural language processing.
+
+                        Michael C. Tierney received his B.S. in
+                       Physics from MIT and his M.S. in As-
+                       tronomy from the University of Hawai‘i
+                       at Mānoa. He is currently a member
+                       of the MIT Lincoln Laboratory Artificial
+                       Intelligence Technology group, where
+                       his research interests include building
+                       high-fidelity simulators for space do-
+                       main awareness scenarios, testing the
+                       robustness of transformer-based time se-
+ries classifiers, and building tools to measure the trustworthi-
+ness and generalizability of machine learning models.
+
+                     Ryan M. Sullenberger earned his M.S.
+                    in Mechanical and Aerospace Engineer-
+                    ing from Princeton University and his
+                    B.S. in Mechanical Engineering from
+                    Colorado State University. Currently
+                    serving as a cross-disciplinary research
+                    engineer at MIT Lincoln Laboratory in
+                    the Applied Space Systems group, Ryan
+                    is involved in the development, design,
+                    simulation, analysis and experimental
+validation of innovative new products and sensors used for
+detecting and tracking both natural phenomena and human-
+made space objects. Ryan’s areas of expertise and interests
+include applied physics, remote sensing, rapid prototyping,
+data science and machine learning.
+
+
+
+
+                                                                   8
+

@@ -1,0 +1,22 @@
+{
+  "loss": [
+    2.2232182637274784e+37,
+    2.2232182637274784e+37,
+    2.2232182637274784e+37
+  ],
+  "epochs": 3,
+  "training_time": 3.2776970863342285,
+  "config": {
+    "epochs": 3,
+    "learning_rate": 0.001,
+    "window_size": 16,
+    "inner_steps": 2,
+    "inner_lr": 0.01,
+    "continuity_weight": 1.0,
+    "bd_reg_weight": 0.0001,
+    "use_pdop_weights": true,
+    "use_lbfgs_refine": false,
+    "lbfgs_iters": 5,
+    "lbfgs_sample_windows": 3
+  }
+}

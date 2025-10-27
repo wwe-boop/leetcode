@@ -1,0 +1,60 @@
+# CNN-LSTM-Attention误差补偿器配置
+compensator:
+  # CNN特征提取器
+  cnn:
+    input_channels: 6  # IMU 6轴 [ax, ay, az, gx, gy, gz]
+    hidden_channels: 64
+    kernel_sizes: [5, 3, 3]
+    pooling: [2, 2, 1]
+    
+  # LSTM时序建模
+  lstm:
+    input_dim: 256
+    hidden_dim: 128
+    num_layers: 2
+    dropout: 0.2
+    bidirectional: true
+    
+  # 注意力机制
+  attention:
+    hidden_dim: 256
+    attention_type: "temporal"
+    
+  # INS编码器
+  ins_encoder:
+    input_dim: 9  # [x, y, z, vx, vy, vz, roll, pitch, yaw]
+    hidden_dim: 64
+    
+  # 误差预测器
+  error_predictor:
+    input_dim: 320  # context(256) + ins_feat(64)
+    hidden_dims: [128, 64]
+    output_dim: 9
+    dropout: 0.2
+    
+  # 训练配置
+  training:
+    batch_size: 32
+    learning_rate: 0.001
+    num_epochs: 100
+    optimizer: "adam"
+    scheduler: "step"
+    step_size: 30
+    gamma: 0.1
+    
+  # 数据窗口
+  window:
+    imu_sequence_length: 600  # 6秒 @ 100Hz
+    ins_sequence_length: 60   # 60秒 @ 1Hz
+    
+  # 损失函数
+  loss:
+    type: "nll"  # negative log likelihood
+    min_sigma: 1e-6
+    
+  # GNSS中断场景
+  outage:
+    min_duration: 10  # seconds
+    max_duration: 120  # seconds
+    training_ratio: 0.3  # 30%的训练数据模拟中断
+

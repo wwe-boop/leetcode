@@ -1,0 +1,121 @@
+\contentsline {section}{\numberline {1}物理信息与时空深度学习融合的低轨卫星导航增强研究}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}摘要}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Abstract}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}符号与缩略语}{2}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}图表清单}{3}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}第一章 绪论}{3}{subsection.1.5}%
+\contentsline {subsubsection}{\numberline {1.5.1}1.1 研究背景与意义}{3}{subsubsection.1.5.1}%
+\contentsline {paragraph}{\numberline {1.5.1.1}1.1.1 传统GNSS导航系统面临的挑战}{3}{paragraph.1.5.1.1}%
+\contentsline {paragraph}{\numberline {1.5.1.2}1.1.2 低轨卫星导航的发展机遇}{3}{paragraph.1.5.1.2}%
+\contentsline {paragraph}{\numberline {1.5.1.3}1.1.3 人工智能在导航领域的应用前景}{3}{paragraph.1.5.1.3}%
+\contentsline {subsubsection}{\numberline {1.5.2}1.2 国内外研究现状}{4}{subsubsection.1.5.2}%
+\contentsline {paragraph}{\numberline {1.5.2.1}1.2.1 LEO导航增强技术研究现状}{4}{paragraph.1.5.2.1}%
+\contentsline {paragraph}{\numberline {1.5.2.2}1.2.2 物理信息神经网络研究进展}{4}{paragraph.1.5.2.2}%
+\contentsline {paragraph}{\numberline {1.5.2.3}1.2.3 深度学习导航增强技术}{4}{paragraph.1.5.2.3}%
+\contentsline {subsubsection}{\numberline {1.5.3}1.3 研究内容与创新点}{4}{subsubsection.1.5.3}%
+\contentsline {paragraph}{\numberline {1.5.3.1}1.3.1 主要研究内容}{4}{paragraph.1.5.3.1}%
+\contentsline {paragraph}{\numberline {1.5.3.2}1.3.2 主要创新点}{5}{paragraph.1.5.3.2}%
+\contentsline {subsubsection}{\numberline {1.5.4}1.4 论文组织结构}{5}{subsubsection.1.5.4}%
+\contentsline {subsection}{\numberline {1.6}第二章 LEO卫星导航增强系统理论基础}{5}{subsection.1.6}%
+\contentsline {subsubsection}{\numberline {1.6.1}2.1 LEO卫星导航基本原理}{5}{subsubsection.1.6.1}%
+\contentsline {paragraph}{\numberline {1.6.1.1}2.1.1 LEO与传统GNSS对比分析}{5}{paragraph.1.6.1.1}%
+\contentsline {paragraph}{\numberline {1.6.1.2}2.1.2 LEO导航的核心技术挑战}{6}{paragraph.1.6.1.2}%
+\contentsline {paragraph}{\numberline {1.6.1.3}2.1.3 LEO导航的独特机遇}{6}{paragraph.1.6.1.3}%
+\contentsline {subsubsection}{\numberline {1.6.2}2.2 物理信息神经网络理论}{6}{subsubsection.1.6.2}%
+\contentsline {paragraph}{\numberline {1.6.2.1}2.2.1 PINN基本原理}{6}{paragraph.1.6.2.1}%
+\contentsline {paragraph}{\numberline {1.6.2.2}2.2.2 ODE-PINN理论框架}{7}{paragraph.1.6.2.2}%
+\contentsline {paragraph}{\numberline {1.6.2.3}2.2.3 不确定性量化理论}{7}{paragraph.1.6.2.3}%
+\contentsline {subsubsection}{\numberline {1.6.3}2.3 LEO/GNSS融合导航理论}{7}{subsubsection.1.6.3}%
+\contentsline {paragraph}{\numberline {1.6.3.1}2.3.1 状态空间建模}{7}{paragraph.1.6.3.1}%
+\contentsline {paragraph}{\numberline {1.6.3.2}2.3.2 LEO信号观测模型}{7}{paragraph.1.6.3.2}%
+\contentsline {subparagraph}{\numberline {1.6.3.2.1}多普勒质量分数评估}{8}{subparagraph.1.6.3.2.1}%
+\contentsline {paragraph}{\numberline {1.6.3.3}2.3.3 惯性导航动力学模型}{9}{paragraph.1.6.3.3}%
+\contentsline {subparagraph}{\numberline {1.6.3.3.1}坐标系统定义}{9}{subparagraph.1.6.3.3.1}%
+\contentsline {subparagraph}{\numberline {1.6.3.3.2}惯性导航动力学方程}{9}{subparagraph.1.6.3.3.2}%
+\contentsline {subsubsection}{\numberline {1.6.4}2.4 本章小结}{10}{subsubsection.1.6.4}%
+\contentsline {subsection}{\numberline {1.7}第三章 LEO导航增强系统架构设计与关键技术}{10}{subsection.1.7}%
+\contentsline {subsubsection}{\numberline {1.7.1}3.1 系统总体架构设计}{10}{subsubsection.1.7.1}%
+\contentsline {paragraph}{\numberline {1.7.1.1}3.1.1 整体架构概述}{10}{paragraph.1.7.1.1}%
+\contentsline {paragraph}{\numberline {1.7.1.2}3.1.2 架构设计原则}{11}{paragraph.1.7.1.2}%
+\contentsline {paragraph}{\numberline {1.7.1.3}3.1.3 核心问题解决策略}{11}{paragraph.1.7.1.3}%
+\contentsline {subparagraph}{\numberline {1.7.1.3.1}模块1（ODE-PINN鲁棒状态估计）解决的主要问题}{11}{subparagraph.1.7.1.3.1}%
+\contentsline {subparagraph}{\numberline {1.7.1.3.2}模块2（CNN-LSTM-Attention误差补偿）解决的主要问题}{12}{subparagraph.1.7.1.3.2}%
+\contentsline {subparagraph}{\numberline {1.7.1.3.3}两个模块协同解决的核心问题}{12}{subparagraph.1.7.1.3.3}%
+\contentsline {subsubsection}{\numberline {1.7.2}3.2 ODE-PINN鲁棒状态估计模块}{12}{subsubsection.1.7.2}%
+\contentsline {paragraph}{\numberline {1.7.2.1}3.2.1 模块设计理念}{12}{paragraph.1.7.2.1}%
+\contentsline {paragraph}{\numberline {1.7.2.2}3.2.2 算法流程设计}{12}{paragraph.1.7.2.2}%
+\contentsline {paragraph}{\numberline {1.7.2.3}3.2.3 与传统算法的对比}{13}{paragraph.1.7.2.3}%
+\contentsline {subsubsection}{\numberline {1.7.3}3.3 CNN-LSTM-Attention误差补偿模块}{15}{subsubsection.1.7.3}%
+\contentsline {paragraph}{\numberline {1.7.3.1}3.3.1 模块架构设计}{15}{paragraph.1.7.3.1}%
+\contentsline {paragraph}{\numberline {1.7.3.2}3.3.2 关键技术创新}{16}{paragraph.1.7.3.2}%
+\contentsline {paragraph}{\numberline {1.7.3.3}3.3.3 工作流程}{16}{paragraph.1.7.3.3}%
+\contentsline {subsubsection}{\numberline {1.7.4}3.4 双模块协同机制}{17}{subsubsection.1.7.4}%
+\contentsline {paragraph}{\numberline {1.7.4.1}3.4.1 智能融合策略}{17}{paragraph.1.7.4.1}%
+\contentsline {paragraph}{\numberline {1.7.4.2}3.4.2 门控机制设计}{18}{paragraph.1.7.4.2}%
+\contentsline {paragraph}{\numberline {1.7.4.3}3.4.3 协同工作原理}{18}{paragraph.1.7.4.3}%
+\contentsline {paragraph}{\numberline {1.7.4.4}3.4.4 质量分数与门限设定（LEO/GNSS感知）}{18}{paragraph.1.7.4.4}%
+\contentsline {subsubsection}{\numberline {1.7.5}3.5 本章小结}{19}{subsubsection.1.7.5}%
+\contentsline {subsection}{\numberline {1.8}第四章 物理约束建模与数学理论分析}{19}{subsection.1.8}%
+\contentsline {subsubsection}{\numberline {1.8.1}4.1 LEO信号物理约束理论}{19}{subsubsection.1.8.1}%
+\contentsline {paragraph}{\numberline {1.8.1.1}4.1.1 LEO星座特有的物理约束}{19}{paragraph.1.8.1.1}%
+\contentsline {subparagraph}{\numberline {1.8.1.1.1}LEO快变几何约束}{19}{subparagraph.1.8.1.1.1}%
+\contentsline {subparagraph}{\numberline {1.8.1.1.2}LEO强多普勒物理约束}{20}{subparagraph.1.8.1.1.2}%
+\contentsline {subparagraph}{\numberline {1.8.1.1.3}LEO信号传播路径约束}{20}{subparagraph.1.8.1.1.3}%
+\contentsline {subparagraph}{\numberline {1.8.1.1.4}LEO轨道动力学约束}{20}{subparagraph.1.8.1.1.4}%
+\contentsline {paragraph}{\numberline {1.8.1.2}4.1.2 LEO-PINN联合约束损失函数}{21}{paragraph.1.8.1.2}%
+\contentsline {subsubsection}{\numberline {1.8.2}4.2 ODE-PINN数学建模}{21}{subsubsection.1.8.2}%
+\contentsline {paragraph}{\numberline {1.8.2.1}4.2.1 常微分方程系统数学建模}{21}{paragraph.1.8.2.1}%
+\contentsline {paragraph}{\numberline {1.8.2.2}4.2.2 详细动力学方程}{21}{paragraph.1.8.2.2}%
+\contentsline {subparagraph}{\numberline {1.8.2.2.1}位置动力学方程}{21}{subparagraph.1.8.2.2.1}%
+\contentsline {subparagraph}{\numberline {1.8.2.2.2}速度动力学方程（核心）}{22}{subparagraph.1.8.2.2.2}%
+\contentsline {subparagraph}{\numberline {1.8.2.2.3}钟差动力学方程}{22}{subparagraph.1.8.2.2.3}%
+\contentsline {paragraph}{\numberline {1.8.2.3}4.2.3 LEO适应性简化建模}{22}{paragraph.1.8.2.3}%
+\contentsline {paragraph}{\numberline {1.8.2.4}4.2.4 多射法训练与缺陷约束（关键）}{23}{paragraph.1.8.2.4}%
+\contentsline {paragraph}{\numberline {1.8.2.5}4.2.5 分阶段训练与权重退火（实现建议）}{23}{paragraph.1.8.2.5}%
+\contentsline {paragraph}{\numberline {1.8.2.6}4.2.6 数值稳定性工程要点（实践）}{23}{paragraph.1.8.2.6}%
+\contentsline {paragraph}{\numberline {1.8.2.7}4.2.7 训练与优化超参数表（与源码对齐）}{24}{paragraph.1.8.2.7}%
+\contentsline {subsubsection}{\numberline {1.8.3}4.3 传统滤波器理论对比}{26}{subsubsection.1.8.3}%
+\contentsline {paragraph}{\numberline {1.8.3.1}4.3.1 扩展卡尔曼滤波器（EKF）数学框架}{26}{paragraph.1.8.3.1}%
+\contentsline {paragraph}{\numberline {1.8.3.2}4.3.2 无迹卡尔曼滤波器（UKF）数学框架}{26}{paragraph.1.8.3.2}%
+\contentsline {paragraph}{\numberline {1.8.3.3}4.3.3 算法性能对比分析}{27}{table.caption.11}%
+\contentsline {subsubsection}{\numberline {1.8.4}4.4 收敛性与稳定性分析}{27}{subsubsection.1.8.4}%
+\contentsline {paragraph}{\numberline {1.8.4.1}4.4.1 PINN收敛性理论}{27}{paragraph.1.8.4.1}%
+\contentsline {paragraph}{\numberline {1.8.4.2}4.4.2 数值稳定性分析}{27}{paragraph.1.8.4.2}%
+\contentsline {subsubsection}{\numberline {1.8.5}4.5 本章小结}{28}{subsubsection.1.8.5}%
+\contentsline {subsection}{\numberline {1.9}第五章 实验设计与性能评估}{28}{subsection.1.9}%
+\contentsline {subsubsection}{\numberline {1.9.1}5.1 实验环境与数据集}{28}{subsubsection.1.9.1}%
+\contentsline {paragraph}{\numberline {1.9.1.1}5.1.1 实验平台配置}{28}{paragraph.1.9.1.1}%
+\contentsline {paragraph}{\numberline {1.9.1.2}5.1.2 数据集构建}{28}{paragraph.1.9.1.2}%
+\contentsline {paragraph}{\numberline {1.9.1.3}5.1.3 实验场景设计}{28}{paragraph.1.9.1.3}%
+\contentsline {paragraph}{\numberline {1.9.1.4}5.1.4 实验配置汇总表（占位）}{29}{table.caption.12}%
+\contentsline {subsubsection}{\numberline {1.9.2}5.2 评估指标体系}{29}{subsubsection.1.9.2}%
+\contentsline {paragraph}{\numberline {1.9.2.1}5.2.1 精度指标}{29}{paragraph.1.9.2.1}%
+\contentsline {paragraph}{\numberline {1.9.2.2}5.2.2 时间性能指标}{29}{paragraph.1.9.2.2}%
+\contentsline {paragraph}{\numberline {1.9.2.3}5.2.3 鲁棒性指标}{30}{paragraph.1.9.2.3}%
+\contentsline {subsubsection}{\numberline {1.9.3}5.3 算法对比实验}{30}{subsubsection.1.9.3}%
+\contentsline {paragraph}{\numberline {1.9.3.1}5.3.1 实验配置}{30}{paragraph.1.9.3.1}%
+\contentsline {paragraph}{\numberline {1.9.3.2}5.3.2 标准场景性能对比}{30}{paragraph.1.9.3.2}%
+\contentsline {paragraph}{\numberline {1.9.3.3}5.3.3 信号中断场景分析}{32}{paragraph.1.9.3.3}%
+\contentsline {paragraph}{\numberline {1.9.3.4}5.3.4 不同场景适应性测试}{34}{paragraph.1.9.3.4}%
+\contentsline {paragraph}{\numberline {1.9.3.5}5.3.5 消融实验设计（占位）}{35}{paragraph.1.9.3.5}%
+\contentsline {subsubsection}{\numberline {1.9.4}5.4 性能分析与讨论}{35}{subsubsection.1.9.4}%
+\contentsline {paragraph}{\numberline {1.9.4.1}5.4.1 算法优势分析}{35}{paragraph.1.9.4.1}%
+\contentsline {paragraph}{\numberline {1.9.4.2}5.4.2 技术挑战与解决方案}{36}{paragraph.1.9.4.2}%
+\contentsline {paragraph}{\numberline {1.9.4.3}5.4.3 局限性分析}{36}{paragraph.1.9.4.3}%
+\contentsline {subsubsection}{\numberline {1.9.5}5.5 本章小结}{36}{subsubsection.1.9.5}%
+\contentsline {subsection}{\numberline {1.10}第六章 结论与展望}{36}{subsection.1.10}%
+\contentsline {subsubsection}{\numberline {1.10.1}6.1 主要研究成果}{36}{subsubsection.1.10.1}%
+\contentsline {paragraph}{\numberline {1.10.1.1}6.1.1 理论创新成果}{37}{paragraph.1.10.1.1}%
+\contentsline {paragraph}{\numberline {1.10.1.2}6.1.2 技术创新成果}{37}{paragraph.1.10.1.2}%
+\contentsline {paragraph}{\numberline {1.10.1.3}6.1.3 性能提升成果}{37}{paragraph.1.10.1.3}%
+\contentsline {subsubsection}{\numberline {1.10.2}6.2 创新点总结}{37}{subsubsection.1.10.2}%
+\contentsline {paragraph}{\numberline {1.10.2.1}6.2.1 学术价值}{37}{paragraph.1.10.2.1}%
+\contentsline {paragraph}{\numberline {1.10.2.2}6.2.2 技术价值}{37}{paragraph.1.10.2.2}%
+\contentsline {subsubsection}{\numberline {1.10.3}6.3 研究不足与展望}{38}{subsubsection.1.10.3}%
+\contentsline {paragraph}{\numberline {1.10.3.1}6.3.1 当前研究不足}{38}{paragraph.1.10.3.1}%
+\contentsline {paragraph}{\numberline {1.10.3.2}6.3.2 未来研究方向}{38}{paragraph.1.10.3.2}%
+\contentsline {subsubsection}{\numberline {1.10.4}6.4 结语}{39}{subsubsection.1.10.4}%
+\contentsline {subsection}{\numberline {1.11}致谢}{39}{subsection.1.11}%
+\contentsline {subsection}{\numberline {1.12}参考文献}{39}{subsection.1.12}%
+\contentsline {subsection}{\numberline {1.13}附录}{42}{subsection.1.13}%
+\contentsline {subsubsection}{\numberline {1.13.1}附录A 实现细节与伪代码（节选）}{42}{subsubsection.1.13.1}%
